@@ -1,0 +1,26 @@
+{
+  "name": "Portail Photo — Photo Club Image 2000",
+  "short_name": "Portail I2K",
+  "description": "Portail mobile d'accès aux applications Météo Photo et Boîte à Outils du Photo Club Image 2000.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "theme_color": "#0055a5",
+  "background_color": "#f1f5f9",
+  "lang": "fr",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
