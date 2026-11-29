@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#0055a5">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Portail I2K">
+  <title>Portail Photo — Photo Club Image 2000</title>
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+  <link rel="apple-touch-icon" href="./icon-192.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-page: #0b0d12;
+      --bg-card: #12141a;
+      --bg-bar: #090b0f;
+      --bg-box: rgba(255, 255, 255, 0.05);
+      --bg-field: #0e1015;
+      --accent: #f59e0b;
+      --accent-contrast: #111827;
+      --accent-soft: rgba(245, 158, 11, 0.18);
+      --sharp: #10b981;
+      --sharp-soft: rgba(16, 185, 129, 0.22);
+      --text-main: #f3f4f6;
+      --text-muted: #9ca3af;
+      --border: rgba(255, 255, 255, 0.12);
+      --club-blue: #0055a5;
+    }
+
+    body.theme-highkey {
+      --bg-page: #f1f5f9;
+      --bg-card: #f8fafc;
+      --bg-bar: #ffffff;
+      --bg-box: #ffffff;
+      --bg-field: #f1f5f9;
+      --accent: #0055a5;
+      --accent-contrast: #ffffff;
+      --accent-soft: rgba(0, 85, 165, 0.12);
+      --sharp: #059669;
+      --sharp-soft: rgba(5, 150, 105, 0.12);
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --border: rgba(15, 23, 42, 0.14);
+      --club-blue: #0055a5;
+    }
+
+    body.theme-night {
+      --bg-page: #040000;
+      --bg-card: #0a0202;
+      --bg-bar: #160303;
+      --bg-box: rgba(220, 38, 38, 0.08);
+      --bg-field: #070101;
+      --accent: #ef4444;
+      --accent-contrast: #1a0303;
+      --accent-soft: rgba(239, 68, 68, 0.22);
+      --sharp: #f87171;
+      --sharp-soft: rgba(239, 68, 68, 0.25);
+      --text-main: #fca5a5;
+      --text-muted: #b91c1c;
+      --border: rgba(239, 68, 68, 0.28);
+      --club-blue: #ef4444;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100dvh;
+      overflow-x: hidden;
+      background: var(--bg-page);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    button, a, select, input {
+      touch-action: manipulation;
+    }
+
+    input, select {
+      font-size: 16px;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 560px;
+      min-height: 100dvh;
+      margin: 0 auto;
+      background: var(--bg-card);
+      display: flex;
+      flex-direction: column;
+      transition: background 0.2s ease, border-color 0.2s ease;
+    }
+
+    @media (min-width: 561px) {
+      body {
+        padding: 14px;
+      }
+      .app-shell {
+        min-height: calc(100dvh - 28px);
+        border: 1px solid var(--border);
+        border-radius: 18px;
+        overflow: hidden;
+        box-shadow: 0 12px 35px rgba(0, 0, 0, 0.45);
+      }
+    }
+
+    /* Barre supérieure collante */
+    .top-bar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: var(--bg-bar);
+      border-bottom: 1px solid var(--border);
+      padding: calc(10px + env(safe-area-inset-top)) 14px 10px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      transition: background 0.2s ease, border-color 0.2s ease;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-badge {
+      background: #0055a5;
+      color: #ffffff;
+      font-family: 'Oswald', sans-serif;
+      font-weight: 700;
+      font-size: 14px;
+      letter-spacing: 0.5px;
+      padding: 5px 9px;
+      border-radius: 8px;
+      flex-shrink: 0;
+    }
+
+    body.theme-night .brand-badge {
+      background: #7f1d1d;
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.4);
+    }
+
+    .brand-titles {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .brand-title {
+      font-family: 'Oswald', sans-serif;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+      line-height: 1.15;
+      text-transform: uppercase;
+      color: var(--text-main);
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .btn-install {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      background: #0055a5;
+      color: #ffffff;
+      border: none;
+      border-radius: 99px;
+      padding: 0 14px;
+      min-height: 38px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 2px 8px rgba(0, 85, 165, 0.35);
+      transition: transform 0.15s ease, opacity 0.2s ease;
+    }
+
+    .btn-install.visible {
+      display: inline-flex;
+    }
+
+    .btn-install:active {
+      transform: scale(0.97);
+    }
+
+    .theme-switch {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--bg-field);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 4px;
+    }
+
+    .theme-btn {
+      background: transparent;
+      color: var(--text-muted);
+      border: none;
+      border-radius: 8px;
+      min-height: 38px;
+      padding: 0 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s ease, color 0.2s ease;
+      white-space: nowrap;
+    }
+
+    .theme-btn.active {
+      background: var(--accent);
+      color: var(--accent-contrast);
+    }
+
+    /* Contenu principal */
+    .main-content {
+      flex: 1;
+      padding: 16px 14px 24px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .intro-banner {
+      background: var(--bg-box);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--club-blue);
+      border-radius: 12px;
+      padding: 14px;
+    }
+
+    .intro-banner h1 {
+      margin: 0 0 4px 0;
+      font-family: 'Oswald', sans-serif;
+      font-size: 20px;
+      font-weight: 600;
+      letter-spacing: 0.3px;
+      color: var(--text-main);
+    }
+
+    .intro-banner p {
+      margin: 0;
+      font-size: 13.5px;
+      line-height: 1.45;
+      color: var(--text-muted);
+    }
+
+    /* Grille des applications */
+    .cat-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    .tool-item {
+      background: var(--bg-box);
+      border: 1px solid var(--border);
+      border-left: 5px solid var(--club-blue);
+      border-radius: 13px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      transition: background 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
+    }
+
+    .tool-header {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .tool-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      background: var(--accent-soft);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      flex-shrink: 0;
+    }
+
+    .tool-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .tool-title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+
+    .tool-title {
+      margin: 0;
+      font-family: 'Oswald', sans-serif;
+      font-size: 19px;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+      color: var(--text-main);
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 9px;
+      border-radius: 99px;
+      font-size: 11px;
+      font-weight: 700;
+      background: var(--sharp-soft);
+      color: var(--sharp);
+      border: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    .tool-desc {
+      margin: 0;
+      font-size: 13.5px;
+      line-height: 1.45;
+      color: var(--text-muted);
+    }
+
+    .tool-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .tag {
+      font-size: 11.5px;
+      padding: 4px 9px;
+      border-radius: 8px;
+      background: var(--bg-field);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+    }
+
+    .btn-action {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      min-height: 46px;
+      border-radius: 11px;
+      background: var(--accent);
+      color: var(--accent-contrast);
+      font-size: 15px;
+      font-weight: 700;
+      text-decoration: none;
+      border: none;
+      cursor: pointer;
+      transition: opacity 0.2s ease, transform 0.15s ease;
+    }
+
+    .btn-action:active {
+      transform: scale(0.985);
+      opacity: 0.9;
+    }
+
+    /* Bloc statut & conseils terrain */
+    .row-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .stat-box {
+      background: var(--bg-box);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .stat-box.primary {
+      border-color: var(--sharp);
+      background: var(--sharp-soft);
+    }
+
+    .stat-label {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      color: var(--text-muted);
+    }
+
+    .stat-value {
+      font-family: 'Oswald', sans-serif;
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .stat-box.primary .stat-value {
+      color: var(--sharp);
+    }
+
+    .footer-note {
+      margin-top: auto;
+      padding: 14px;
+      border-top: 1px solid var(--border);
+      background: var(--bg-bar);
+      text-align: center;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    @media (max-width: 640px) {
+      .cat-grid,
+      .row-2 {
+        grid-template-columns: 1fr;
+      }
+
+      .theme-switch {
+        width: 100%;
+      }
+
+      .theme-btn {
+        flex: 1;
+        min-height: 42px;
+        text-align: center;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="top-bar">
+      <div class="brand">
+        <span class="brand-badge">I2K</span>
+        <div class="brand-titles">
+          <span class="brand-title">Portail Photo Club</span>
+          <span class="brand-sub">Image 2000 • Vitrolles</span>
+        </div>
+      </div>
+
+      <button type="button" id="btnInstallPwa" class="btn-install" aria-label="Installer l'application">
+        📲 Installer l'appli
+      </button>
+
+      <div class="theme-switch" role="group" aria-label="Choix du thème">
+        <button type="button" class="theme-btn" data-theme="highkey">☀️ Clair</button>
+        <button type="button" class="theme-btn" data-theme="dark">🌑 Sombre</button>
+        <button type="button" class="theme-btn" data-theme="night">🔴 Nuit</button>
+      </div>
+    </header>
+
+    <main class="main-content">
+      <section class="intro-banner">
+        <h1>Applications Terrain &amp; Préparation</h1>
+        <p>Accédez directement aux deux applications web du <strong>Photo Club Image 2000</strong> optimisées pour le smartphone sur le terrain.</p>
+      </section>
+
+      <section class="cat-grid" aria-label="Applications disponibles">
+        <!-- Application 1 : Météo et Phénomènes Photo -->
+        <article class="tool-item">
+          <div class="tool-header">
+            <div class="tool-icon" aria-hidden="true">🌦️</div>
+            <div class="tool-info">
+              <div class="tool-title-row">
+                <h2 class="tool-title">Météo &amp; Phénomènes Photo</h2>
+                <span class="chip">Prévisions</span>
+              </div>
+              <p class="tool-desc">
+                Suivi des conditions lumineuses, indices de flamboiement lever/coucher de soleil, brume au sol, couverture nuageuse et fenêtre météo terrain.
+              </p>
+            </div>
+          </div>
+
+          <div class="tool-tags">
+            <span class="tag">🌅 Heure dorée &amp; bleue</span>
+            <span class="tag">🌫️ Brume &amp; visibilité</span>
+            <span class="tag">☁️ Nébulosité</span>
+          </div>
+
+          <a class="btn-action" href="https://secretariatclubphoto.github.io/Meteo-et-Phenomenes-Photo/" target="_blank" rel="noopener noreferrer">
+            Ouvrir Météo Photo ↗
+          </a>
+        </article>
+
+        <!-- Application 2 : Boîte à Outils Photo -->
+        <article class="tool-item">
+          <div class="tool-header">
+            <div class="tool-icon" aria-hidden="true">📷</div>
+            <div class="tool-info">
+              <div class="tool-title-row">
+                <h2 class="tool-title">Boîte à Outils Photo</h2>
+                <span class="chip">68 Outils</span>
+              </div>
+              <p class="tool-desc">
+                Calculateurs de profondeur de champ, hyperfocale, règle NPF astrophotographie, pose longue filtre ND, niveaux et aides caméra en direct.
+              </p>
+            </div>
+          </div>
+
+          <div class="tool-tags">
+            <span class="tag">🔭 Hyperfocale &amp; PdC</span>
+            <span class="tag">🌌 Règle NPF Astro</span>
+            <span class="tag">⏱️ Timer Filtres ND</span>
+          </div>
+
+          <a class="btn-action" href="https://secretariatclubphoto.github.io/outils-photo/" target="_blank" rel="noopener noreferrer">
+            Ouvrir Boîte à Outils ↗
+          </a>
+        </article>
+      </section>
+
+      <section class="row-2" aria-label="Informations système">
+        <div class="stat-box primary">
+          <span class="stat-label">Mode Terrain</span>
+          <span class="stat-value" id="activeThemeLabel">🌑 Sombre (Défaut)</span>
+        </div>
+        <div class="stat-box">
+          <span class="stat-label">Statut Hors-Ligne</span>
+          <span class="stat-value" id="swStatusLabel">Prêt (Cache actif)</span>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer-note">
+      Photo Club Image 2000 • Portail Mobile PWA
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      const THEME_KEY = 'i2k_portail_theme_v1';
+      const themeButtons = document.querySelectorAll('.theme-btn');
+      const themeLabel = document.getElementById('activeThemeLabel');
+      const metaThemeColor = document.querySelector('meta[name="theme-color"]');
+
+      const themeMeta = {
+        dark: { label: '🌑 Sombre (Défaut)', color: '#090b0f' },
+        highkey: { label: '☀️ Clair (High-Key)', color: '#0055a5' },
+        night: { label: '🔴 Vision Nocturne', color: '#160303' }
+      };
+
+      function applyTheme(themeName) {
+        const validTheme = themeMeta[themeName] ? themeName : 'dark';
+        document.body.classList.remove('theme-highkey', 'theme-night');
+        if (validTheme === 'highkey') {
+          document.body.classList.add('theme-highkey');
+        } else if (validTheme === 'night') {
+          document.body.classList.add('theme-night');
+        }
+
+        themeButtons.forEach((btn) => {
+          btn.classList.toggle('active', btn.dataset.theme === validTheme);
+        });
+
+        if (themeLabel) {
+          themeLabel.textContent = themeMeta[validTheme].label;
+        }
+        if (metaThemeColor) {
+          metaThemeColor.setAttribute('content', themeMeta[validTheme].color);
+        }
+
+        try {
+          localStorage.setItem(THEME_KEY, validTheme);
+        } catch (e) {}
+      }
+
+      let savedTheme = 'dark';
+      try {
+        savedTheme = localStorage.getItem(THEME_KEY) || 'dark';
+      } catch (e) {}
+      applyTheme(savedTheme);
+
+      themeButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          applyTheme(btn.dataset.theme);
+        });
+      });
+
+      // Installation PWA native (beforeinstallprompt)
+      let deferredPrompt = null;
+      const installBtn = document.getElementById('btnInstallPwa');
+
+      const isStandalone =
+        window.matchMedia('(display-mode: standalone)').matches ||
+        window.navigator.standalone === true;
+
+      if (!isStandalone && installBtn) {
+        window.addEventListener('beforeinstallprompt', (e) => {
+          e.preventDefault();
+          deferredPrompt = e;
+          installBtn.classList.add('visible');
+        });
+
+        installBtn.addEventListener('click', async () => {
+          if (!deferredPrompt) return;
+          deferredPrompt.prompt();
+          const { outcome } = await deferredPrompt.userChoice;
+          if (outcome === 'accepted') {
+            installBtn.classList.remove('visible');
+          }
+          deferredPrompt = null;
+        });
+
+        window.addEventListener('appinstalled', () => {
+          deferredPrompt = null;
+          installBtn.classList.remove('visible');
+        });
+      }
+
+      // Enregistrement Service Worker
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker
+            .register('./sw.js')
+            .then(() => {
+              const swLabel = document.getElementById('swStatusLabel');
+              if (swLabel) swLabel.textContent = '✅ Cache PWA actif';
+            })
+            .catch(() => {
+              const swLabel = document.getElementById('swStatusLabel');
+              if (swLabel) swLabel.textContent = '⚠️ Mode en ligne';
+            });
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
