@@ -236,196 +236,75 @@
       color: var(--accent-contrast);
     }
 
-    /* Contenu principal */
+    /* Grille de tuiles carrées sur 2 colonnes */
     .main-content {
       flex: 1;
       padding: 16px 14px 24px 14px;
       display: flex;
       flex-direction: column;
-      gap: 16px;
+      justify-content: center;
     }
 
-    .intro-banner {
-      background: var(--bg-box);
-      border: 1px solid var(--border);
-      border-left: 4px solid var(--club-blue);
-      border-radius: 12px;
-      padding: 14px;
-    }
-
-    .intro-banner h1 {
-      margin: 0 0 4px 0;
-      font-family: 'Oswald', sans-serif;
-      font-size: 20px;
-      font-weight: 600;
-      letter-spacing: 0.3px;
-      color: var(--text-main);
-    }
-
-    .intro-banner p {
-      margin: 0;
-      font-size: 13.5px;
-      line-height: 1.45;
-      color: var(--text-muted);
-    }
-
-    /* Grille des applications */
-    .cat-grid {
+    .square-grid {
       display: grid;
-      grid-template-columns: 1fr;
+      grid-template-columns: repeat(2, 1fr);
       gap: 14px;
     }
 
-    .tool-item {
+    .square-tile {
+      aspect-ratio: 1 / 1;
       background: var(--bg-box);
       border: 1px solid var(--border);
-      border-left: 5px solid var(--club-blue);
-      border-radius: 13px;
-      padding: 16px;
+      border-bottom: 4px solid var(--club-blue);
+      border-radius: 14px;
+      padding: 14px;
+      text-decoration: none;
+      color: var(--text-main);
       display: flex;
       flex-direction: column;
-      gap: 12px;
-      transition: background 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 10px;
+      transition: transform 0.15s ease, background 0.2s ease, border-color 0.2s ease;
     }
 
-    .tool-header {
-      display: flex;
-      align-items: flex-start;
-      gap: 12px;
+    .square-tile:active {
+      transform: scale(0.96);
     }
 
-    .tool-icon {
-      width: 48px;
-      height: 48px;
-      border-radius: 12px;
+    .tile-icon {
+      width: 58px;
+      height: 58px;
+      border-radius: 15px;
       background: var(--accent-soft);
       border: 1px solid var(--border);
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 24px;
+      font-size: 30px;
       flex-shrink: 0;
     }
 
-    .tool-info {
-      flex: 1;
-      min-width: 0;
-    }
-
-    .tool-title-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 4px;
-    }
-
-    .tool-title {
+    .tile-title {
       margin: 0;
       font-family: 'Oswald', sans-serif;
-      font-size: 19px;
+      font-size: 18px;
       font-weight: 700;
+      line-height: 1.2;
       letter-spacing: 0.3px;
       color: var(--text-main);
     }
 
-    .chip {
-      display: inline-flex;
-      align-items: center;
-      padding: 3px 9px;
+    .tile-badge {
+      display: inline-block;
+      padding: 3px 10px;
       border-radius: 99px;
       font-size: 11px;
       font-weight: 700;
       background: var(--sharp-soft);
       color: var(--sharp);
       border: 1px solid var(--border);
-      white-space: nowrap;
-    }
-
-    .tool-desc {
-      margin: 0;
-      font-size: 13.5px;
-      line-height: 1.45;
-      color: var(--text-muted);
-    }
-
-    .tool-tags {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-    }
-
-    .tag {
-      font-size: 11.5px;
-      padding: 4px 9px;
-      border-radius: 8px;
-      background: var(--bg-field);
-      color: var(--text-muted);
-      border: 1px solid var(--border);
-    }
-
-    .btn-action {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      width: 100%;
-      min-height: 46px;
-      border-radius: 11px;
-      background: var(--accent);
-      color: var(--accent-contrast);
-      font-size: 15px;
-      font-weight: 700;
-      text-decoration: none;
-      border: none;
-      cursor: pointer;
-      transition: opacity 0.2s ease, transform 0.15s ease;
-    }
-
-    .btn-action:active {
-      transform: scale(0.985);
-      opacity: 0.9;
-    }
-
-    /* Bloc statut & conseils terrain */
-    .row-2 {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 10px;
-    }
-
-    .stat-box {
-      background: var(--bg-box);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-
-    .stat-box.primary {
-      border-color: var(--sharp);
-      background: var(--sharp-soft);
-    }
-
-    .stat-label {
-      font-size: 11px;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.4px;
-      color: var(--text-muted);
-    }
-
-    .stat-value {
-      font-family: 'Oswald', sans-serif;
-      font-size: 16px;
-      font-weight: 600;
-      color: var(--text-main);
-    }
-
-    .stat-box.primary .stat-value {
-      color: var(--sharp);
     }
 
     .footer-note {
@@ -439,11 +318,6 @@
     }
 
     @media (max-width: 640px) {
-      .cat-grid,
-      .row-2 {
-        grid-template-columns: 1fr;
-      }
-
       .theme-switch {
         width: 100%;
       }
@@ -452,6 +326,16 @@
         flex: 1;
         min-height: 42px;
         text-align: center;
+      }
+
+      .tile-icon {
+        width: 52px;
+        height: 52px;
+        font-size: 26px;
+      }
+
+      .tile-title {
+        font-size: 16px;
       }
     }
   </style>
@@ -479,101 +363,25 @@
     </header>
 
     <main class="main-content">
-      <section class="intro-banner">
-        <h1>Club, Météo &amp; Outils Terrain</h1>
-        <p>Retrouvez le site officiel du <strong>Photo Club Image 2000</strong> ainsi que les deux applications web dédiées à la préparation et aux prises de vue.</p>
-      </section>
+      <nav class="square-grid" aria-label="Accès rapides">
+        <a class="square-tile" href="https://sites.google.com/view/image-2000/accueil" target="_blank" rel="noopener noreferrer">
+          <div class="tile-icon" aria-hidden="true">🏛️</div>
+          <h2 class="tile-title">Site du Club</h2>
+          <span class="tile-badge">Image 2000</span>
+        </a>
 
-      <section class="cat-grid" aria-label="Liens et applications disponibles">
-        <!-- Site officiel du club -->
-        <article class="tool-item">
-          <div class="tool-header">
-            <div class="tool-icon" aria-hidden="true">🏛️</div>
-            <div class="tool-info">
-              <div class="tool-title-row">
-                <h2 class="tool-title">Site Internet du Club</h2>
-                <span class="chip">Officiel</span>
-              </div>
-              <p class="tool-desc">
-                Actualités du club, sorties photo, concours FPF, expositions et informations de la vie associative à Vitrolles.
-              </p>
-            </div>
-          </div>
+        <a class="square-tile" href="https://secretariatclubphoto.github.io/Meteo-et-Phenomenes-Photo/" target="_blank" rel="noopener noreferrer">
+          <div class="tile-icon" aria-hidden="true">🌦️</div>
+          <h2 class="tile-title">Météo Photo</h2>
+          <span class="tile-badge">Lumière &amp; Ciel</span>
+        </a>
 
-          <div class="tool-tags">
-            <span class="tag">📸 Vie du club</span>
-            <span class="tag">🏆 Concours &amp; sorties</span>
-            <span class="tag">📍 Vitrolles</span>
-          </div>
-
-          <a class="btn-action" href="https://sites.google.com/view/image-2000/accueil" target="_blank" rel="noopener noreferrer">
-            Ouvrir le Site du Club ↗
-          </a>
-        </article>
-
-        <!-- Application 1 : Météo et Phénomènes Photo -->
-        <article class="tool-item">
-          <div class="tool-header">
-            <div class="tool-icon" aria-hidden="true">🌦️</div>
-            <div class="tool-info">
-              <div class="tool-title-row">
-                <h2 class="tool-title">Météo &amp; Phénomènes Photo</h2>
-                <span class="chip">Prévisions</span>
-              </div>
-              <p class="tool-desc">
-                Suivi des conditions lumineuses, indices de flamboiement lever/coucher de soleil, brume au sol, couverture nuageuse et fenêtre météo terrain.
-              </p>
-            </div>
-          </div>
-
-          <div class="tool-tags">
-            <span class="tag">🌅 Heure dorée &amp; bleue</span>
-            <span class="tag">🌫️ Brume &amp; visibilité</span>
-            <span class="tag">☁️ Nébulosité</span>
-          </div>
-
-          <a class="btn-action" href="https://secretariatclubphoto.github.io/Meteo-et-Phenomenes-Photo/" target="_blank" rel="noopener noreferrer">
-            Ouvrir Météo Photo ↗
-          </a>
-        </article>
-
-        <!-- Application 2 : Boîte à Outils Photo -->
-        <article class="tool-item">
-          <div class="tool-header">
-            <div class="tool-icon" aria-hidden="true">📷</div>
-            <div class="tool-info">
-              <div class="tool-title-row">
-                <h2 class="tool-title">Boîte à Outils Photo</h2>
-                <span class="chip">68 Outils</span>
-              </div>
-              <p class="tool-desc">
-                Calculateurs de profondeur de champ, hyperfocale, règle NPF astrophotographie, pose longue filtre ND, niveaux et aides caméra en direct.
-              </p>
-            </div>
-          </div>
-
-          <div class="tool-tags">
-            <span class="tag">🔭 Hyperfocale &amp; PdC</span>
-            <span class="tag">🌌 Règle NPF Astro</span>
-            <span class="tag">⏱️ Timer Filtres ND</span>
-          </div>
-
-          <a class="btn-action" href="https://secretariatclubphoto.github.io/outils-photo/" target="_blank" rel="noopener noreferrer">
-            Ouvrir Boîte à Outils ↗
-          </a>
-        </article>
-      </section>
-
-      <section class="row-2" aria-label="Informations système">
-        <div class="stat-box primary">
-          <span class="stat-label">Mode Terrain</span>
-          <span class="stat-value" id="activeThemeLabel">🌑 Sombre (Défaut)</span>
-        </div>
-        <div class="stat-box">
-          <span class="stat-label">Statut Hors-Ligne</span>
-          <span class="stat-value" id="swStatusLabel">Prêt (Cache actif)</span>
-        </div>
-      </section>
+        <a class="square-tile" href="https://secretariatclubphoto.github.io/outils-photo/" target="_blank" rel="noopener noreferrer">
+          <div class="tile-icon" aria-hidden="true">📷</div>
+          <h2 class="tile-title">Boîte à Outils</h2>
+          <span class="tile-badge">68 Outils</span>
+        </a>
+      </nav>
     </main>
 
     <footer class="footer-note">
@@ -585,13 +393,12 @@
     (function () {
       const THEME_KEY = 'i2k_portail_theme_v1';
       const themeButtons = document.querySelectorAll('.theme-btn');
-      const themeLabel = document.getElementById('activeThemeLabel');
       const metaThemeColor = document.querySelector('meta[name="theme-color"]');
 
       const themeMeta = {
-        dark: { label: '🌑 Sombre (Défaut)', color: '#090b0f' },
-        highkey: { label: '☀️ Clair (High-Key)', color: '#0055a5' },
-        night: { label: '🔴 Vision Nocturne', color: '#160303' }
+        dark: { color: '#090b0f' },
+        highkey: { color: '#0055a5' },
+        night: { color: '#160303' }
       };
 
       function applyTheme(themeName) {
@@ -607,9 +414,6 @@
           btn.classList.toggle('active', btn.dataset.theme === validTheme);
         });
 
-        if (themeLabel) {
-          themeLabel.textContent = themeMeta[validTheme].label;
-        }
         if (metaThemeColor) {
           metaThemeColor.setAttribute('content', themeMeta[validTheme].color);
         }
@@ -665,16 +469,7 @@
       // Enregistrement Service Worker
       if ('serviceWorker' in navigator) {
         window.addEventListener('load', () => {
-          navigator.serviceWorker
-            .register('./sw.js')
-            .then(() => {
-              const swLabel = document.getElementById('swStatusLabel');
-              if (swLabel) swLabel.textContent = '✅ Cache PWA actif';
-            })
-            .catch(() => {
-              const swLabel = document.getElementById('swStatusLabel');
-              if (swLabel) swLabel.textContent = '⚠️ Mode en ligne';
-            });
+          navigator.serviceWorker.register('./sw.js').catch(() => {});
         });
       }
     })();
