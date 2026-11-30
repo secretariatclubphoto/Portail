@@ -284,6 +284,14 @@
       justify-content: center;
       font-size: 30px;
       flex-shrink: 0;
+      overflow: hidden;
+    }
+
+    .tile-icon img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
     }
 
     .tile-title {
@@ -371,25 +379,37 @@
         </a>
 
         <a class="square-tile" href="https://secretariatclubphoto.github.io/Meteo-et-Phenomenes-Photo/" target="_blank" rel="noopener noreferrer">
-          <div class="tile-icon" aria-hidden="true">🌦️</div>
+          <div class="tile-icon" aria-hidden="true">
+            <img src="https://secretariatclubphoto.github.io/Meteo-et-Phenomenes-Photo/icon-192.png" alt="" onerror="this.style.display='none';this.nextElementSibling.style.display='inline';">
+            <span style="display:none;">🌦️</span>
+          </div>
           <h2 class="tile-title">Météo Photo</h2>
           <span class="tile-badge">Lumière &amp; Ciel</span>
         </a>
 
         <a class="square-tile" href="https://secretariatclubphoto.github.io/outils-photo/" target="_blank" rel="noopener noreferrer">
-          <div class="tile-icon" aria-hidden="true">📷</div>
+          <div class="tile-icon" aria-hidden="true">
+            <img src="https://secretariatclubphoto.github.io/outils-photo/icon-192.png" alt="" onerror="this.style.display='none';this.nextElementSibling.style.display='inline';">
+            <span style="display:none;">📷</span>
+          </div>
           <h2 class="tile-title">Boîte à Outils</h2>
           <span class="tile-badge">68 Outils</span>
         </a>
 
         <a class="square-tile" href="https://secretariatclubphoto.github.io/Termes/" target="_blank" rel="noopener noreferrer">
-          <div class="tile-icon" aria-hidden="true">📖</div>
+          <div class="tile-icon" aria-hidden="true">
+            <img src="https://secretariatclubphoto.github.io/Termes/icon-192.png" alt="" onerror="this.style.display='none';this.nextElementSibling.style.display='inline';">
+            <span style="display:none;">📖</span>
+          </div>
           <h2 class="tile-title">Lexique Photo</h2>
           <span class="tile-badge">Termes &amp; Définitions</span>
         </a>
 
         <a class="square-tile" href="https://secretariatclubphoto.github.io/geolocalisation/" target="_blank" rel="noopener noreferrer">
-          <div class="tile-icon" aria-hidden="true">📍</div>
+          <div class="tile-icon" aria-hidden="true">
+            <img src="https://secretariatclubphoto.github.io/geolocalisation/icon-192.png" alt="" onerror="this.style.display='none';this.nextElementSibling.style.display='inline';">
+            <span style="display:none;">📍</span>
+          </div>
           <h2 class="tile-title">Géolocalisation</h2>
           <span class="tile-badge">Spots &amp; Carte</span>
         </a>
