@@ -9,6 +9,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Portail I2K">
   <title>Portail Photo — Photo Club Image 2000</title>
+  <!-- Liens PWA conservés pour votre dépôt GitHub -->
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
   <link rel="apple-touch-icon" href="./icon-192.png">
@@ -21,6 +22,7 @@
       --bg-card: #12141a;
       --bg-bar: #090b0f;
       --bg-box: rgba(255, 255, 255, 0.05);
+      --bg-box-hover: rgba(255, 255, 255, 0.08);
       --bg-field: #0e1015;
       --accent: #f59e0b;
       --accent-contrast: #111827;
@@ -38,6 +40,7 @@
       --bg-card: #f8fafc;
       --bg-bar: #ffffff;
       --bg-box: #ffffff;
+      --bg-box-hover: #f1f5f9;
       --bg-field: #f1f5f9;
       --accent: #0055a5;
       --accent-contrast: #ffffff;
@@ -55,6 +58,7 @@
       --bg-card: #0a0202;
       --bg-bar: #160303;
       --bg-box: rgba(220, 38, 38, 0.08);
+      --bg-box-hover: rgba(220, 38, 38, 0.14);
       --bg-field: #070101;
       --accent: #ef4444;
       --accent-contrast: #1a0303;
@@ -67,7 +71,7 @@
       --club-blue: #ef4444;
     }
 
-- {
+    * {
       box-sizing: border-box;
       -webkit-tap-highlight-color: transparent;
     }
@@ -236,15 +240,36 @@
       color: var(--accent-contrast);
     }
 
-    /* Grille de tuiles carrées sur 2 colonnes */
+    /* Contenu principal et gestion des vues */
     .main-content {
       flex: 1;
-      padding: 16px 14px 24px 14px;
+      padding: 14px 14px 24px 14px;
       display: flex;
       flex-direction: column;
-      justify-content: center;
+      justify-content: flex-start;
     }
 
+    .view-section {
+      display: none;
+      animation: fadeSlideIn 0.24s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    .view-section.active {
+      display: block;
+    }
+
+    @keyframes fadeSlideIn {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Grille de tuiles carrées sur 2 colonnes */
     .square-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
@@ -260,6 +285,8 @@
       padding: 14px;
       text-decoration: none;
       color: var(--text-main);
+      font-family: inherit;
+      cursor: pointer;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -267,6 +294,11 @@
       text-align: center;
       gap: 10px;
       transition: transform 0.15s ease, background 0.2s ease, border-color 0.2s ease;
+      position: relative;
+    }
+
+    .square-tile:hover {
+      background: var(--bg-box-hover);
     }
 
     .square-tile:active {
@@ -285,6 +317,21 @@
       font-size: 30px;
       flex-shrink: 0;
       overflow: hidden;
+      color: var(--accent);
+    }
+
+    .tile-icon .svg-fallback {
+      width: 38px;
+      height: 38px;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .tile-icon .svg-fallback svg {
+      width: 100%;
+      height: 100%;
+      display: block;
     }
 
     .tile-icon img {
@@ -305,13 +352,191 @@
     }
 
     .tile-badge {
-      display: inline-block;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
       padding: 3px 10px;
       border-radius: 99px;
       font-size: 11px;
       font-weight: 700;
       background: var(--sharp-soft);
       color: var(--sharp);
+      border: 1px solid var(--border);
+    }
+
+    .tile-badge.badge-restricted {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: var(--accent);
+    }
+
+    /* Vue dédiée aux 3 sites web du club */
+    .subview-header {
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .btn-back {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--bg-box);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 13px;
+      min-height: 40px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.15s ease, background 0.2s ease, border-color 0.2s ease;
+    }
+
+    .btn-back:hover {
+      background: var(--bg-box-hover);
+      border-color: var(--accent);
+    }
+
+    .btn-back:active {
+      transform: scale(0.97);
+    }
+
+    .subview-heading {
+      margin: 0 0 12px 0;
+      padding-left: 10px;
+      border-left: 4px solid var(--club-blue);
+      font-family: 'Oswald', sans-serif;
+      font-size: 19px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      color: var(--text-main);
+      line-height: 1.2;
+    }
+
+    .access-notice {
+      background: var(--accent-soft);
+      border: 1px solid var(--accent);
+      border-radius: 11px;
+      padding: 10px 12px;
+      margin-bottom: 14px;
+      font-size: 12px;
+      line-height: 1.45;
+      color: var(--text-main);
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+    }
+
+    .access-notice-icon {
+      font-size: 15px;
+      line-height: 1.2;
+      flex-shrink: 0;
+    }
+
+    .sites-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .site-card {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      background: var(--bg-box);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--club-blue);
+      border-radius: 12px;
+      padding: 13px;
+      text-decoration: none;
+      color: var(--text-main);
+      transition: transform 0.15s ease, background 0.2s ease, border-color 0.2s ease;
+    }
+
+    .site-card:hover {
+      background: var(--bg-box-hover);
+      border-color: var(--accent);
+    }
+
+    .site-card:active {
+      transform: scale(0.98);
+    }
+
+    .site-svg-box {
+      width: 64px;
+      height: 64px;
+      border-radius: 14px;
+      background: var(--bg-field);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+
+    .site-svg-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .site-svg-box .svg-fallback {
+      width: 100%;
+      height: 100%;
+      padding: 5px;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .site-svg-box .svg-fallback svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .site-info {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 6px;
+    }
+
+    .site-title {
+      margin: 0;
+      font-family: 'Oswald', sans-serif;
+      font-size: 18px;
+      font-weight: 700;
+      line-height: 1.2;
+      letter-spacing: 0.3px;
+      color: var(--text-main);
+    }
+
+    .site-desc {
+      margin: 0;
+      font-size: 12px;
+      color: var(--text-muted);
+      line-height: 1.35;
+    }
+
+    .site-arrow {
+      color: var(--text-muted);
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      border-radius: 99px;
+      background: var(--bg-field);
       border: 1px solid var(--border);
     }
 
@@ -342,14 +567,25 @@
         font-size: 26px;
       }
 
+      .tile-icon .svg-fallback {
+        width: 34px;
+        height: 34px;
+      }
+
       .tile-title {
         font-size: 16px;
+      }
+
+      .site-svg-box {
+        width: 60px;
+        height: 60px;
       }
     }
   </style>
 </head>
 <body>
   <div class="app-shell">
+    <!-- Barre supérieure collante -->
     <header class="top-bar">
       <div class="brand">
         <span class="brand-badge">I2K</span>
@@ -371,51 +607,190 @@
     </header>
 
     <main class="main-content">
-      <nav class="square-grid" aria-label="Accès rapides">
-        <a class="square-tile" href="https://sites.google.com/view/image-2000/accueil" target="_blank" rel="noopener noreferrer">
-          <div class="tile-icon" aria-hidden="true">🏛️</div>
-          <h2 class="tile-title">Site du Club</h2>
-          <span class="tile-badge">Image 2000</span>
-        </a>
+      <!-- VUE 1 : GRILLE PRINCIPALE DU PORTAIL -->
+      <section id="view-home" class="view-section active" aria-label="Accueil du portail">
+        <nav class="square-grid" aria-label="Accès rapides">
+          <!-- Tuile 1 : Ouvre la sous-page des 3 sites web avec image GitHub + fallback SVG -->
+          <button type="button" id="btnOpenSites" class="square-tile" aria-label="Ouvrir les 3 espaces web du club">
+            <div class="tile-icon" aria-hidden="true">
+              <img src="./icon-sites-club.png" alt="Sites Web Club" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+              <span class="svg-fallback">
+                <!-- SVG secours : Globe web + objectif photo -->
+                <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <circle cx="32" cy="32" r="26" fill="#0055a5" fill-opacity="0.18" stroke="#0055a5" stroke-width="2.5"/>
+                  <ellipse cx="32" cy="32" rx="13" ry="26" stroke="#0055a5" stroke-width="1.8" stroke-opacity="0.75"/>
+                  <path d="M7 24H57M7 40H57" stroke="#0055a5" stroke-width="1.8" stroke-opacity="0.75"/>
+                  <circle cx="32" cy="32" r="14" fill="var(--bg-card)" stroke="var(--accent)" stroke-width="2.8"/>
+                  <circle cx="32" cy="32" r="6" fill="var(--sharp)" fill-opacity="0.25" stroke="var(--sharp)" stroke-width="2"/>
+                  <path d="M32 18L36 27M44.5 25L36 29.5M44.5 39L35.5 34.5M32 46L28 37M19.5 39L28 34.5M19.5 25L28.5 29.5" stroke="var(--accent)" stroke-width="1.8" stroke-linecap="round"/>
+                  <circle cx="50" cy="14" r="4" fill="var(--sharp)"/>
+                </svg>
+              </span>
+            </div>
+            <h2 class="tile-title">Sites Web Club</h2>
+            <span class="tile-badge">3 Espaces I2K</span>
+          </button>
 
-        <a class="square-tile" href="https://secretariatclubphoto.github.io/Meteo-et-Phenomenes-Photo/" target="_blank" rel="noopener noreferrer">
-          <div class="tile-icon" aria-hidden="true">
-            <img src="https://secretariatclubphoto.github.io/Meteo-et-Phenomenes-Photo/icon-192.png" alt="" onerror="this.style.display='none';this.nextElementSibling.style.display='inline';">
-            <span style="display:none;">🌦️</span>
-          </div>
-          <h2 class="tile-title">Météo Photo</h2>
-          <span class="tile-badge">Lumière &amp; Ciel</span>
-        </a>
+          <!-- Tuile 2 : Météo Photo -->
+          <a class="square-tile" href="https://secretariatclubphoto.github.io/Meteo-et-Phenomenes-Photo/" target="_blank" rel="noopener noreferrer">
+            <div class="tile-icon" aria-hidden="true">
+              <img src="https://secretariatclubphoto.github.io/Meteo-et-Phenomenes-Photo/icon-192.png" alt="" onerror="this.style.display='none';this.nextElementSibling.style.display='inline';">
+              <span style="display:none;">🌦️</span>
+            </div>
+            <h2 class="tile-title">Météo Photo</h2>
+            <span class="tile-badge">Lumière &amp; Ciel</span>
+          </a>
 
-        <a class="square-tile" href="https://secretariatclubphoto.github.io/outils-photo/" target="_blank" rel="noopener noreferrer">
-          <div class="tile-icon" aria-hidden="true">
-            <img src="https://secretariatclubphoto.github.io/outils-photo/icon-192.png" alt="" onerror="this.style.display='none';this.nextElementSibling.style.display='inline';">
-            <span style="display:none;">📷</span>
-          </div>
-          <h2 class="tile-title">Boîte à Outils</h2>
-          <span class="tile-badge">68 Outils</span>
-        </a>
+          <!-- Tuile 3 : Boîte à Outils -->
+          <a class="square-tile" href="https://secretariatclubphoto.github.io/outils-photo/" target="_blank" rel="noopener noreferrer">
+            <div class="tile-icon" aria-hidden="true">
+              <img src="https://secretariatclubphoto.github.io/outils-photo/icon-192.png" alt="" onerror="this.style.display='none';this.nextElementSibling.style.display='inline';">
+              <span style="display:none;">📷</span>
+            </div>
+            <h2 class="tile-title">Boîte à Outils</h2>
+            <span class="tile-badge">68 Outils</span>
+          </a>
 
-        <a class="square-tile" href="https://secretariatclubphoto.github.io/Termes/" target="_blank" rel="noopener noreferrer">
-          <div class="tile-icon" aria-hidden="true">
-            <img src="https://secretariatclubphoto.github.io/Termes/icon-192.png" alt="" onerror="this.style.display='none';this.nextElementSibling.style.display='inline';">
-            <span style="display:none;">📖</span>
-          </div>
-          <h2 class="tile-title">Lexique Photo</h2>
-          <span class="tile-badge">Termes &amp; Définitions</span>
-        </a>
+          <!-- Tuile 4 : Lexique Photo -->
+          <a class="square-tile" href="https://secretariatclubphoto.github.io/Termes/" target="_blank" rel="noopener noreferrer">
+            <div class="tile-icon" aria-hidden="true">
+              <img src="https://secretariatclubphoto.github.io/Termes/icon-192.png" alt="" onerror="this.style.display='none';this.nextElementSibling.style.display='inline';">
+              <span style="display:none;">📖</span>
+            </div>
+            <h2 class="tile-title">Lexique Photo</h2>
+            <span class="tile-badge">Termes &amp; Définitions</span>
+          </a>
 
-        <a class="square-tile" href="https://secretariatclubphoto.github.io/geolocalisation/" target="_blank" rel="noopener noreferrer">
-          <div class="tile-icon" aria-hidden="true">
-            <img src="https://secretariatclubphoto.github.io/geolocalisation/icon-192.png" alt="" onerror="this.style.display='none';this.nextElementSibling.style.display='inline';">
-            <span style="display:none;">📍</span>
-          </div>
-          <h2 class="tile-title">Géolocalisation</h2>
-          <span class="tile-badge">Spots &amp; Carte</span>
-        </a>
-      </nav>
+          <!-- Tuile 5 : Géolocalisation -->
+          <a class="square-tile" href="https://secretariatclubphoto.github.io/geolocalisation/" target="_blank" rel="noopener noreferrer">
+            <div class="tile-icon" aria-hidden="true">
+              <img src="https://secretariatclubphoto.github.io/geolocalisation/icon-192.png" alt="" onerror="this.style.display='none';this.nextElementSibling.style.display='inline';">
+              <span style="display:none;">📍</span>
+            </div>
+            <h2 class="tile-title">Géolocalisation</h2>
+            <span class="tile-badge">Spots &amp; Carte</span>
+          </a>
+        </nav>
+      </section>
+
+      <!-- VUE 2 : SOUS-PAGE DES 3 SITES WEB DU CLUB -->
+      <section id="view-sites" class="view-section" aria-label="Les trois sites web du club">
+        <div class="subview-header">
+          <button type="button" id="btnBackHome" class="btn-back" aria-label="Retour au portail principal">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M19 12H5"/>
+              <path d="M12 19l-7-7 7-7"/>
+            </svg>
+            Retour au portail
+          </button>
+        </div>
+
+        <h2 class="subview-heading">Espaces Web Photo Club Image 2000</h2>
+
+        <div class="access-notice" role="note">
+          <span class="access-notice-icon" aria-hidden="true">ℹ️</span>
+          <span>
+            <strong>Accès membres :</strong> les espaces <em>Technique Photo</em> et <em>Lightroom Classic</em> sont réservés aux membres du <strong>Photo Club Image 2000</strong> ayant participé aux ateliers et/ou aux séances Technique Photo (connexion avec votre compte Google autorisé requise).
+          </span>
+        </div>
+
+        <div class="sites-list">
+          <!-- 1. SITE DU CLUB IMAGE 2000 -->
+          <a class="site-card" href="https://sites.google.com/view/image-2000/accueil" target="_blank" rel="noopener noreferrer">
+            <div class="site-svg-box" aria-hidden="true">
+              <img src="./icon-site-i2k.png" alt="Site du Club Image 2000" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+              <span class="svg-fallback">
+                <!-- SVG secours : Bâtiment / club photo -->
+                <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M32 10L8 24H56L32 10Z" fill="#0055a5" fill-opacity="0.25" stroke="#0055a5" stroke-width="2.4" stroke-linejoin="round"/>
+                  <rect x="12" y="24" width="40" height="26" rx="2" fill="#0055a5" fill-opacity="0.14" stroke="#0055a5" stroke-width="2.2"/>
+                  <path d="M20 24V50M32 24V50M44 24V50" stroke="#0055a5" stroke-width="2.2"/>
+                  <rect x="8" y="50" width="48" height="5" rx="2" fill="var(--accent)"/>
+                  <circle cx="32" cy="18" r="3" fill="var(--sharp)"/>
+                </svg>
+              </span>
+            </div>
+            <div class="site-info">
+              <h3 class="site-title">Site du Club</h3>
+              <span class="tile-badge">🌐 Accès public • Image 2000</span>
+              <p class="site-desc">Actualités, programme des sorties, concours et vie du Photo Club Image 2000 à Vitrolles.</p>
+            </div>
+            <span class="site-arrow" aria-hidden="true">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M7 17L17 7"/>
+                <path d="M8 7h9v9"/>
+              </svg>
+            </span>
+          </a>
+
+          <!-- 2. TECHNIQUE PHOTO -->
+          <a class="site-card" href="https://sites.google.com/view/technique-photo/accueil" target="_blank" rel="noopener noreferrer">
+            <div class="site-svg-box" aria-hidden="true">
+              <img src="./icon-technique.png" alt="Technique Photo" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+              <span class="svg-fallback">
+                <!-- SVG secours : Diaphragme / objectif photo -->
+                <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <circle cx="32" cy="32" r="25" fill="#0055a5" fill-opacity="0.14" stroke="#0055a5" stroke-width="2.5"/>
+                  <circle cx="32" cy="32" r="20.5" stroke="var(--accent)" stroke-width="1.5" stroke-dasharray="2.5 3.5"/>
+                  <rect x="27" y="3" width="10" height="4.5" rx="1.5" fill="var(--accent)"/>
+                  <path d="M32 12L38.5 26.5" stroke="var(--accent)" stroke-width="2.2" stroke-linecap="round"/>
+                  <path d="M49.3 22L36.5 29" stroke="var(--accent)" stroke-width="2.2" stroke-linecap="round"/>
+                  <path d="M49.3 42L35.5 34.5" stroke="var(--accent)" stroke-width="2.2" stroke-linecap="round"/>
+                  <path d="M32 52L25.5 37.5" stroke="var(--accent)" stroke-width="2.2" stroke-linecap="round"/>
+                  <path d="M14.7 42L27.5 35" stroke="var(--accent)" stroke-width="2.2" stroke-linecap="round"/>
+                  <path d="M14.7 22L28.5 29.5" stroke="var(--accent)" stroke-width="2.2" stroke-linecap="round"/>
+                  <polygon points="32,25 38,28.5 38,35.5 32,39 26,35.5 26,28.5" fill="var(--sharp)" fill-opacity="0.24" stroke="var(--sharp)" stroke-width="2" stroke-linejoin="round"/>
+                </svg>
+              </span>
+            </div>
+            <div class="site-info">
+              <h3 class="site-title">Technique Photo</h3>
+              <span class="tile-badge badge-restricted">🔒 Accès restreint • Ateliers &amp; Technique</span>
+              <p class="site-desc">Fiches techniques, réglages boîtiers, exposition, prise de vue et ateliers pratiques.</p>
+            </div>
+            <span class="site-arrow" aria-hidden="true">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M7 17L17 7"/>
+                <path d="M8 7h9v9"/>
+              </svg>
+            </span>
+          </a>
+
+          <!-- 3. LIGHTROOM CLASSIC (POST-TRAITEMENT) -->
+          <a class="site-card" href="https://sites.google.com/view/lightroom-classic/accueil" target="_blank" rel="noopener noreferrer">
+            <div class="site-svg-box" aria-hidden="true">
+              <img src="./icon-lightroom.png" alt="Lightroom Classic" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+              <span class="svg-fallback">
+                <!-- SVG secours : Curseurs de développement / retouche -->
+                <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <rect x="7" y="7" width="50" height="50" rx="11" fill="#0055a5" fill-opacity="0.2" stroke="#0055a5" stroke-width="2.5"/>
+                  <text x="32" y="27" text-anchor="middle" fill="var(--text-main)" font-family="Oswald, sans-serif" font-weight="700" font-size="16" letter-spacing="0.8">LrC</text>
+                  <line x1="14" y1="35" x2="50" y2="35" stroke="var(--text-muted)" stroke-width="2.2" stroke-linecap="round"/>
+                  <circle cx="40" cy="35" r="3" fill="var(--accent)" stroke="var(--bg-card)" stroke-width="1.2"/>
+                  <line x1="14" y1="43" x2="50" y2="43" stroke="var(--text-muted)" stroke-width="2.2" stroke-linecap="round"/>
+                  <circle cx="24" cy="43" r="3" fill="var(--sharp)" stroke="var(--bg-card)" stroke-width="1.2"/>
+                  <line x1="14" y1="51" x2="50" y2="51" stroke="var(--text-muted)" stroke-width="2.2" stroke-linecap="round"/>
+                  <circle cx="34" cy="51" r="3" fill="#0055a5" stroke="#ffffff" stroke-width="1.2"/>
+                </svg>
+              </span>
+            </div>
+            <div class="site-info">
+              <h3 class="site-title">Lightroom Classic</h3>
+              <span class="tile-badge badge-restricted">🔒 Accès restreint • Ateliers &amp; Technique</span>
+              <p class="site-desc">Post-traitement, catalogage, développement RAW et flux de travail photo.</p>
+            </div>
+            <span class="site-arrow" aria-hidden="true">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M7 17L17 7"/>
+                <path d="M8 7h9v9"/>
+              </svg>
+            </span>
+          </a>
+        </div>
+      </section>
     </main>
 
+    <!-- Pied de page conservé -->
     <footer class="footer-note">
       Photo Club Image 2000 • Portail Mobile PWA
     </footer>
@@ -467,6 +842,51 @@
         });
       });
 
+      // Navigation interne fluide entre la grille principale et la sous-page des 3 sites
+      const viewHome = document.getElementById('view-home');
+      const viewSites = document.getElementById('view-sites');
+      const btnOpenSites = document.getElementById('btnOpenSites');
+      const btnBackHome = document.getElementById('btnBackHome');
+
+      function showView(target, pushHistory = true) {
+        if (target === 'sites') {
+          viewHome.classList.remove('active');
+          viewSites.classList.add('active');
+          if (pushHistory && window.history && window.history.pushState) {
+            try {
+              window.history.pushState({ view: 'sites' }, '', '#sites');
+            } catch (e) {}
+          }
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        } else {
+          viewSites.classList.remove('active');
+          viewHome.classList.add('active');
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+      }
+
+      if (btnOpenSites) {
+        btnOpenSites.addEventListener('click', () => showView('sites', true));
+      }
+
+      if (btnBackHome) {
+        btnBackHome.addEventListener('click', () => {
+          if (window.history && window.history.state && window.history.state.view === 'sites') {
+            window.history.back();
+          } else {
+            showView('home', false);
+          }
+        });
+      }
+
+      window.addEventListener('popstate', (event) => {
+        if (event.state && event.state.view === 'sites') {
+          showView('sites', false);
+        } else {
+          showView('home', false);
+        }
+      });
+
       // Installation PWA native (beforeinstallprompt)
       let deferredPrompt = null;
       const installBtn = document.getElementById('btnInstallPwa');
@@ -498,8 +918,8 @@
         });
       }
 
-      // Enregistrement Service Worker
-      if ('serviceWorker' in navigator) {
+      // Enregistrement Service Worker (actif dès le déploiement sur GitHub)
+      if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
         window.addEventListener('load', () => {
           navigator.serviceWorker.register('./sw.js').catch(() => {});
         });
