@@ -76,6 +76,11 @@
       -webkit-tap-highlight-color: transparent;
     }
 
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
     html, body {
       margin: 0;
       padding: 0;
@@ -306,31 +311,31 @@
     }
 
     .tile-icon {
-      width: 74px;
-      height: 74px;
-      border-radius: 15px;
+      width: 85px;
+      height: 85px;
+      border-radius: 18px;
       background: var(--accent-soft);
       border: 1px solid var(--border);
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 30px;
+      font-size: 38px;
       flex-shrink: 0;
       overflow: hidden;
       color: var(--accent);
     }
 
     .tile-icon .svg-fallback {
-      width: 38px;
-      height: 38px;
+      width: 100%;
+      height: 100%;
       display: none;
       align-items: center;
       justify-content: center;
     }
 
     .tile-icon .svg-fallback svg {
-      width: 100%;
-      height: 100%;
+      width: 66%;
+      height: 66%;
       display: block;
     }
 
@@ -467,22 +472,37 @@
     }
 
     .site-svg-box {
-      width: 64px;
-      height: 64px;
-      border-radius: 14px;
-      background: var(--bg-field);
+      width: 85px;
+      height: 85px;
+      border-radius: 18px;
+      background: var(--accent-soft);
       border: 1px solid var(--border);
       display: flex;
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
       overflow: hidden;
+      color: var(--accent);
     }
 
     .site-svg-box img {
       width: 100%;
       height: 100%;
       object-fit: cover;
+      display: block;
+    }
+
+    .site-svg-box .svg-fallback {
+      width: 100%;
+      height: 100%;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .site-svg-box .svg-fallback svg {
+      width: 66%;
+      height: 66%;
       display: block;
     }
 
@@ -561,15 +581,15 @@
         text-align: center;
       }
 
-      .tile-icon {
-        width: 52px;
-        height: 52px;
-        font-size: 26px;
+      .square-tile {
+        padding: 12px 10px;
+        gap: 8px;
       }
 
-      .tile-icon .svg-fallback {
-        width: 34px;
-        height: 34px;
+      .tile-icon {
+        width: 85px;
+        height: 85px;
+        font-size: 36px;
       }
 
       .tile-title {
@@ -577,8 +597,8 @@
       }
 
       .site-svg-box {
-        width: 60px;
-        height: 60px;
+        width: 85px;
+        height: 85px;
       }
     }
   </style>
