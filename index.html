@@ -9,7 +9,6 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Portail I2K">
   <title>Portail Photo — Photo Club Image 2000</title>
-  <!-- Liens PWA conservés pour votre dépôt GitHub -->
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
   <link rel="apple-touch-icon" href="./icon-192.png">
@@ -120,7 +119,6 @@
       }
     }
 
-    /* Barre supérieure collante */
     .top-bar {
       position: sticky;
       top: 0;
@@ -240,7 +238,6 @@
       color: var(--accent-contrast);
     }
 
-    /* Contenu principal et gestion des vues */
     .main-content {
       flex: 1;
       padding: 14px 14px 24px 14px;
@@ -346,7 +343,6 @@
       }
     }
 
-    /* Grille de tuiles carrées sur 2 colonnes */
     .square-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
@@ -447,7 +443,6 @@
       border-color: var(--accent);
     }
 
-    /* Vue dédiée aux 3 sites web du club */
     .subview-header {
       display: flex;
       align-items: center;
@@ -723,7 +718,7 @@
       <!-- VUE 1 : GRILLE PRINCIPALE DU PORTAIL -->
       <section id="view-home" class="view-section" aria-label="Accueil du portail">
         <nav class="square-grid" aria-label="Accès rapides">
-          <!-- Tuile 1 : Ouvre la sous-page des 3 sites web avec image GitHub + fallback SVG -->
+          <!-- Tuile 1 : Sites Web Club -->
           <button type="button" id="btnOpenSites" class="square-tile" aria-label="Ouvrir les 3 espaces web du club">
             <div class="tile-icon" aria-hidden="true">
               <img src="./icon-sites-club.png" alt="Sites Web Club" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
@@ -1010,6 +1005,49 @@
         showView('login', false);
       }
 
+      // Fonction JSONP anti-blocage CORS mobile
+      function verifierEmailJSONP(urlBase, email) {
+        return new Promise((resolve, reject) => {
+          const callbackName = 'i2k_cb_' + Date.now() + '_' + Math.floor(Math.random() * 10000);
+          const script = document.createElement('script');
+          let termine = false;
+
+          const nettoyer = () => {
+            if (script.parentNode) script.parentNode.removeChild(script);
+            delete window[callbackName];
+          };
+
+          const timer = setTimeout(() => {
+            if (!termine) {
+              termine = true;
+              nettoyer();
+              reject(new Error('Délai dépassé'));
+            }
+          }, 12000);
+
+          window[callbackName] = (data) => {
+            if (!termine) {
+              termine = true;
+              clearTimeout(timer);
+              nettoyer();
+              resolve(data);
+            }
+          };
+
+          script.onerror = () => {
+            if (!termine) {
+              termine = true;
+              clearTimeout(timer);
+              nettoyer();
+              reject(new Error('Erreur réseau ou URL invalide'));
+            }
+          };
+
+          script.src = urlBase + '?page=verifPortail&email=' + encodeURIComponent(email) + '&callback=' + callbackName;
+          document.body.appendChild(script);
+        });
+      }
+
       // Soumission du formulaire d'accès
       loginForm.addEventListener('submit', async (e) => {
         e.preventDefault();
@@ -1021,18 +1059,16 @@
         btnLoginSubmit.textContent = 'Vérification en cours...';
 
         try {
-          const url = AUTH_API_URL + '?page=verifPortail&email=' + encodeURIComponent(email);
-          const response = await fetch(url);
-          const data = await response.json();
+          const data = await verifierEmailJSONP(AUTH_API_URL, email);
 
-          if (data.autorise) {
+          if (data && data.autorise) {
             const session = { autorise: true, email: email, prenom: data.prenom || '' };
             try {
               localStorage.setItem(AUTH_KEY, JSON.stringify(session));
             } catch (err) {}
             unlockPortal(session);
           } else {
-            authError.textContent = data.message || 'Accès refusé.';
+            authError.textContent = (data && data.message) ? data.message : 'Accès refusé.';
             authError.classList.add('visible');
           }
         } catch (err) {
