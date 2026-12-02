@@ -71,6 +71,11 @@
       --club-blue: #ef4444;
     }
 
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
     *, *::before, *::after {
       box-sizing: border-box;
       -webkit-tap-highlight-color: transparent;
@@ -247,83 +252,6 @@
       display: flex;
       flex-direction: column;
       justify-content: flex-start;
-    }
-
-    /* Écran de verrouillage adhérent */
-    .auth-card {
-      margin: auto 0;
-      background: var(--bg-box);
-      border: 1px solid var(--border);
-      border-left: 4px solid var(--club-blue);
-      border-radius: 14px;
-      padding: 22px 18px;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-
-    .auth-title {
-      margin: 0;
-      font-family: 'Oswald', sans-serif;
-      font-size: 20px;
-      text-transform: uppercase;
-      letter-spacing: 0.4px;
-      color: var(--text-main);
-    }
-
-    .auth-desc {
-      margin: 0;
-      font-size: 13px;
-      line-height: 1.45;
-      color: var(--text-muted);
-    }
-
-    .auth-input {
-      width: 100%;
-      padding: 12px 14px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--bg-field);
-      color: var(--text-main);
-      outline: none;
-    }
-
-    .auth-input:focus {
-      border-color: var(--accent);
-    }
-
-    .auth-btn {
-      width: 100%;
-      min-height: 44px;
-      border: none;
-      border-radius: 10px;
-      background: var(--club-blue);
-      color: #ffffff;
-      font-family: 'Oswald', sans-serif;
-      font-size: 16px;
-      font-weight: 600;
-      letter-spacing: 0.5px;
-      text-transform: uppercase;
-      cursor: pointer;
-    }
-
-    .auth-btn:disabled {
-      opacity: 0.6;
-      cursor: wait;
-    }
-
-    .auth-error {
-      display: none;
-      font-size: 12.5px;
-      color: #ef4444;
-      background: rgba(239, 68, 68, 0.12);
-      border: 1px solid rgba(239, 68, 68, 0.35);
-      border-radius: 8px;
-      padding: 9px 12px;
-    }
-
-    .auth-error.visible {
-      display: block;
     }
 
     .view-section {
@@ -567,6 +495,20 @@
     .site-svg-box .svg-fallback {
       width: 100%;
       height: 100%;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .site-svg-box .svg-fallback svg {
+      width: 66%;
+      height: 66%;
+      display: block;
+    }
+
+    .site-svg-box .svg-fallback {
+      width: 100%;
+      height: 100%;
       padding: 5px;
       display: none;
       align-items: center;
@@ -626,21 +568,6 @@
       text-align: center;
       font-size: 12px;
       color: var(--text-muted);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .btn-logout {
-      display: none;
-      background: transparent;
-      border: none;
-      color: var(--accent);
-      font-size: 11.5px;
-      text-decoration: underline;
-      cursor: pointer;
-      padding: 2px 6px;
     }
 
     @media (max-width: 640px) {
@@ -684,7 +611,7 @@
         <span class="brand-badge">I2K</span>
         <div class="brand-titles">
           <span class="brand-title">Portail Photo Club</span>
-          <span class="brand-sub" id="brandSubText">Image 2000 • Vitrolles</span>
+          <span class="brand-sub">Image 2000 • Vitrolles</span>
         </div>
       </div>
 
@@ -700,34 +627,15 @@
     </header>
 
     <main class="main-content">
-      <!-- VUE 0 : CONNEXION ADHÉRENT -->
-      <section id="view-login" class="view-section active" aria-label="Identification adhérent">
-        <form id="loginForm" class="auth-card">
-          <h2 class="auth-title">🔒 Accès réservé aux membres</h2>
-          <p class="auth-desc">
-            Saisissez votre adresse e-mail enregistrée auprès du <strong>Photo Club Image 2000</strong> pour déverrouiller l'accès aux outils et sites du club.
-          </p>
-          <input
-            type="email"
-            id="emailInput"
-            class="auth-input"
-            placeholder="votre.adresse@gmail.com"
-            required
-            autocomplete="email"
-          >
-          <div id="authError" class="auth-error" role="alert"></div>
-          <button type="submit" id="btnLoginSubmit" class="auth-btn">Accéder au portail</button>
-        </form>
-      </section>
-
       <!-- VUE 1 : GRILLE PRINCIPALE DU PORTAIL -->
-      <section id="view-home" class="view-section" aria-label="Accueil du portail">
+      <section id="view-home" class="view-section active" aria-label="Accueil du portail">
         <nav class="square-grid" aria-label="Accès rapides">
           <!-- Tuile 1 : Ouvre la sous-page des 3 sites web avec image GitHub + fallback SVG -->
           <button type="button" id="btnOpenSites" class="square-tile" aria-label="Ouvrir les 3 espaces web du club">
             <div class="tile-icon" aria-hidden="true">
               <img src="./icon-sites-club.png" alt="Sites Web Club" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
               <span class="svg-fallback">
+                <!-- SVG secours : Globe web + objectif photo -->
                 <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
                   <circle cx="32" cy="32" r="26" fill="#0055a5" fill-opacity="0.18" stroke="#0055a5" stroke-width="2.5"/>
                   <ellipse cx="32" cy="32" rx="13" ry="26" stroke="#0055a5" stroke-width="1.8" stroke-opacity="0.75"/>
@@ -812,6 +720,7 @@
             <div class="site-svg-box" aria-hidden="true">
               <img src="./icon-site-i2k.png" alt="Site du Club Image 2000" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
               <span class="svg-fallback">
+                <!-- SVG secours : Bâtiment / club photo -->
                 <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
                   <path d="M32 10L8 24H56L32 10Z" fill="#0055a5" fill-opacity="0.25" stroke="#0055a5" stroke-width="2.4" stroke-linejoin="round"/>
                   <rect x="12" y="24" width="40" height="26" rx="2" fill="#0055a5" fill-opacity="0.14" stroke="#0055a5" stroke-width="2.2"/>
@@ -839,6 +748,7 @@
             <div class="site-svg-box" aria-hidden="true">
               <img src="./icon-technique.png" alt="Technique Photo" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
               <span class="svg-fallback">
+                <!-- SVG secours : Diaphragme / objectif photo -->
                 <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
                   <circle cx="32" cy="32" r="25" fill="#0055a5" fill-opacity="0.14" stroke="#0055a5" stroke-width="2.5"/>
                   <circle cx="32" cy="32" r="20.5" stroke="var(--accent)" stroke-width="1.5" stroke-dasharray="2.5 3.5"/>
@@ -871,6 +781,7 @@
             <div class="site-svg-box" aria-hidden="true">
               <img src="./icon-lightroom.png" alt="Lightroom Classic" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
               <span class="svg-fallback">
+                <!-- SVG secours : Curseurs de développement / retouche -->
                 <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
                   <rect x="7" y="7" width="50" height="50" rx="11" fill="#0055a5" fill-opacity="0.2" stroke="#0055a5" stroke-width="2.5"/>
                   <text x="32" y="27" text-anchor="middle" fill="var(--text-main)" font-family="Oswald, sans-serif" font-weight="700" font-size="16" letter-spacing="0.8">LrC</text>
@@ -901,17 +812,12 @@
 
     <!-- Pied de page conservé -->
     <footer class="footer-note">
-      <span>Photo Club Image 2000 • Portail Mobile PWA</span>
-      <button type="button" id="btnLogout" class="btn-logout">Se déconnecter</button>
+      Photo Club Image 2000 • Portail Mobile PWA
     </footer>
   </div>
 
   <script>
     (function () {
-      // REMPLACER PAR L'URL DE VOTRE WEB APP APPS SCRIPT EXISTANTE (se terminant par /exec)
-      const AUTH_API_URL = 'https://script.google.com/macros/s/VOTRE_ID_DE_DEPLOIEMENT_EXISTANT/exec';
-
-      const AUTH_KEY = 'i2k_portail_auth_v1';
       const THEME_KEY = 'i2k_portail_theme_v1';
       const themeButtons = document.querySelectorAll('.theme-btn');
       const metaThemeColor = document.querySelector('meta[name="theme-color"]');
@@ -956,106 +862,28 @@
         });
       });
 
-      // Gestion des vues et de l'authentification
-      const viewLogin = document.getElementById('view-login');
+      // Navigation interne fluide entre la grille principale et la sous-page des 3 sites
       const viewHome = document.getElementById('view-home');
       const viewSites = document.getElementById('view-sites');
-      const loginForm = document.getElementById('loginForm');
-      const emailInput = document.getElementById('emailInput');
-      const authError = document.getElementById('authError');
-      const btnLoginSubmit = document.getElementById('btnLoginSubmit');
-      const btnLogout = document.getElementById('btnLogout');
-      const brandSubText = document.getElementById('brandSubText');
+      const btnOpenSites = document.getElementById('btnOpenSites');
+      const btnBackHome = document.getElementById('btnBackHome');
 
       function showView(target, pushHistory = true) {
-        viewLogin.classList.remove('active');
-        viewHome.classList.remove('active');
-        viewSites.classList.remove('active');
-
-        if (target === 'login') {
-          viewLogin.classList.add('active');
-          btnLogout.style.display = 'none';
-          brandSubText.textContent = 'Image 2000 • Vitrolles';
-        } else if (target === 'sites') {
+        if (target === 'sites') {
+          viewHome.classList.remove('active');
           viewSites.classList.add('active');
-          btnLogout.style.display = 'inline-block';
           if (pushHistory && window.history && window.history.pushState) {
             try {
               window.history.pushState({ view: 'sites' }, '', '#sites');
             } catch (e) {}
           }
+          window.scrollTo({ top: 0, behavior: 'smooth' });
         } else {
+          viewSites.classList.remove('active');
           viewHome.classList.add('active');
-          btnLogout.style.display = 'inline-block';
+          window.scrollTo({ top: 0, behavior: 'smooth' });
         }
-        window.scrollTo({ top: 0, behavior: 'smooth' });
       }
-
-      function unlockPortal(userData) {
-        if (userData && userData.prenom) {
-          brandSubText.textContent = 'Bienvenue ' + userData.prenom + ' • Image 2000';
-        }
-        showView('home', false);
-      }
-
-      // Vérifie si la session est déjà mémorisée dans le navigateur
-      let savedAuth = null;
-      try {
-        savedAuth = JSON.parse(localStorage.getItem(AUTH_KEY));
-      } catch (e) {}
-
-      if (savedAuth && savedAuth.autorise) {
-        unlockPortal(savedAuth);
-      } else {
-        showView('login', false);
-      }
-
-      // Soumission du formulaire d'accès
-      loginForm.addEventListener('submit', async (e) => {
-        e.preventDefault();
-        const email = emailInput.value.trim().toLowerCase();
-        if (!email) return;
-
-        authError.classList.remove('visible');
-        btnLoginSubmit.disabled = true;
-        btnLoginSubmit.textContent = 'Vérification en cours...';
-
-        try {
-          const url = AUTH_API_URL + '?page=verifPortail&email=' + encodeURIComponent(email);
-          const response = await fetch(url);
-          const data = await response.json();
-
-          if (data.autorise) {
-            const session = { autorise: true, email: email, prenom: data.prenom || '' };
-            try {
-              localStorage.setItem(AUTH_KEY, JSON.stringify(session));
-            } catch (err) {}
-            unlockPortal(session);
-          } else {
-            authError.textContent = data.message || 'Accès refusé.';
-            authError.classList.add('visible');
-          }
-        } catch (err) {
-          authError.textContent = 'Impossible de joindre le serveur de vérification. Vérifiez votre connexion.';
-          authError.classList.add('visible');
-        } finally {
-          btnLoginSubmit.disabled = false;
-          btnLoginSubmit.textContent = 'Accéder au portail';
-        }
-      });
-
-      // Déconnexion manuelle
-      btnLogout.addEventListener('click', () => {
-        try {
-          localStorage.removeItem(AUTH_KEY);
-        } catch (e) {}
-        emailInput.value = '';
-        showView('login', false);
-      });
-
-      // Navigation interne entre la grille principale et la sous-page des 3 sites
-      const btnOpenSites = document.getElementById('btnOpenSites');
-      const btnBackHome = document.getElementById('btnBackHome');
 
       if (btnOpenSites) {
         btnOpenSites.addEventListener('click', () => showView('sites', true));
@@ -1072,15 +900,6 @@
       }
 
       window.addEventListener('popstate', (event) => {
-        let auth = null;
-        try {
-          auth = JSON.parse(localStorage.getItem(AUTH_KEY));
-        } catch (e) {}
-
-        if (!auth || !auth.autorise) {
-          showView('login', false);
-          return;
-        }
         if (event.state && event.state.view === 'sites') {
           showView('sites', false);
         } else {
@@ -1119,7 +938,7 @@
         });
       }
 
-      // Enregistrement Service Worker
+      // Enregistrement Service Worker (actif dès le déploiement sur GitHub)
       if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
         window.addEventListener('load', () => {
           navigator.serviceWorker.register('./sw.js').catch(() => {});
