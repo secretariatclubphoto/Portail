@@ -1,4 +1,4 @@
-const CACHE_NAME = 'i2k-portail-pwa-v1';
+const CACHE_NAME = 'i2k-portail-pwa-v2';
 const APP_SHELL = [
   './',
   './index.html',
