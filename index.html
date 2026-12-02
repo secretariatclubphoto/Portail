@@ -246,7 +246,6 @@
       justify-content: flex-start;
     }
 
-    /* Écran de verrouillage adhérent */
     .auth-card {
       margin: auto 0;
       background: var(--bg-box);
@@ -317,6 +316,7 @@
       border: 1px solid rgba(239, 68, 68, 0.35);
       border-radius: 8px;
       padding: 9px 12px;
+      line-height: 1.4;
     }
 
     .auth-error.visible {
@@ -673,7 +673,6 @@
 </head>
 <body>
   <div class="app-shell">
-    <!-- Barre supérieure collante -->
     <header class="top-bar">
       <div class="brand">
         <span class="brand-badge">I2K</span>
@@ -718,7 +717,6 @@
       <!-- VUE 1 : GRILLE PRINCIPALE DU PORTAIL -->
       <section id="view-home" class="view-section" aria-label="Accueil du portail">
         <nav class="square-grid" aria-label="Accès rapides">
-          <!-- Tuile 1 : Sites Web Club -->
           <button type="button" id="btnOpenSites" class="square-tile" aria-label="Ouvrir les 3 espaces web du club">
             <div class="tile-icon" aria-hidden="true">
               <img src="./icon-sites-club.png" alt="Sites Web Club" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
@@ -738,7 +736,6 @@
             <span class="tile-badge">3 Espaces I2K</span>
           </button>
 
-          <!-- Tuile 2 : Météo Photo -->
           <a class="square-tile" href="https://secretariatclubphoto.github.io/Meteo-et-Phenomenes-Photo/" target="_blank" rel="noopener noreferrer">
             <div class="tile-icon" aria-hidden="true">
               <img src="https://secretariatclubphoto.github.io/Meteo-et-Phenomenes-Photo/icon-192.png" alt="" onerror="this.style.display='none';this.nextElementSibling.style.display='inline';">
@@ -748,7 +745,6 @@
             <span class="tile-badge">Lumière &amp; Ciel</span>
           </a>
 
-          <!-- Tuile 3 : Boîte à Outils -->
           <a class="square-tile" href="https://secretariatclubphoto.github.io/outils-photo/" target="_blank" rel="noopener noreferrer">
             <div class="tile-icon" aria-hidden="true">
               <img src="https://secretariatclubphoto.github.io/outils-photo/icon-192.png" alt="" onerror="this.style.display='none';this.nextElementSibling.style.display='inline';">
@@ -758,7 +754,6 @@
             <span class="tile-badge">68 Outils</span>
           </a>
 
-          <!-- Tuile 4 : Lexique Photo -->
           <a class="square-tile" href="https://secretariatclubphoto.github.io/Termes/" target="_blank" rel="noopener noreferrer">
             <div class="tile-icon" aria-hidden="true">
               <img src="https://secretariatclubphoto.github.io/Termes/icon-192.png" alt="" onerror="this.style.display='none';this.nextElementSibling.style.display='inline';">
@@ -768,7 +763,6 @@
             <span class="tile-badge">Termes &amp; Définitions</span>
           </a>
 
-          <!-- Tuile 5 : Géolocalisation -->
           <a class="square-tile" href="https://secretariatclubphoto.github.io/geolocalisation/" target="_blank" rel="noopener noreferrer">
             <div class="tile-icon" aria-hidden="true">
               <img src="https://secretariatclubphoto.github.io/geolocalisation/icon-192.png" alt="" onerror="this.style.display='none';this.nextElementSibling.style.display='inline';">
@@ -802,7 +796,6 @@
         </div>
 
         <div class="sites-list">
-          <!-- 1. SITE DU CLUB IMAGE 2000 -->
           <a class="site-card" href="https://sites.google.com/view/image-2000/accueil" target="_blank" rel="noopener noreferrer">
             <div class="site-svg-box" aria-hidden="true">
               <img src="./icon-site-i2k.png" alt="Site du Club Image 2000" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
@@ -829,7 +822,6 @@
             </span>
           </a>
 
-          <!-- 2. TECHNIQUE PHOTO -->
           <a class="site-card" href="https://sites.google.com/view/technique-photo/accueil" target="_blank" rel="noopener noreferrer">
             <div class="site-svg-box" aria-hidden="true">
               <img src="./icon-technique.png" alt="Technique Photo" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
@@ -861,7 +853,6 @@
             </span>
           </a>
 
-          <!-- 3. LIGHTROOM CLASSIC (POST-TRAITEMENT) -->
           <a class="site-card" href="https://sites.google.com/view/lightroom-classic/accueil" target="_blank" rel="noopener noreferrer">
             <div class="site-svg-box" aria-hidden="true">
               <img src="./icon-lightroom.png" alt="Lightroom Classic" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
@@ -894,7 +885,6 @@
       </section>
     </main>
 
-    <!-- Pied de page conservé -->
     <footer class="footer-note">
       <span>Photo Club Image 2000 • Portail Mobile PWA</span>
       <button type="button" id="btnLogout" class="btn-logout">Se déconnecter</button>
@@ -950,7 +940,6 @@
         });
       });
 
-      // Gestion des vues et de l'authentification
       const viewLogin = document.getElementById('view-login');
       const viewHome = document.getElementById('view-home');
       const viewSites = document.getElementById('view-sites');
@@ -992,7 +981,6 @@
         showView('home', false);
       }
 
-      // Vérifie si la session est déjà mémorisée dans le navigateur
       let savedAuth = null;
       try {
         savedAuth = JSON.parse(localStorage.getItem(AUTH_KEY));
@@ -1004,7 +992,21 @@
         showView('login', false);
       }
 
-      // Fonction JSONP anti-blocage CORS mobile
+      // Méthode 1 : Requête anonyme sans cookies (ignore les doubles comptes Google sur mobile)
+      async function verifierEmailFetchAnonyme(urlBase, email) {
+        const url = urlBase + '?page=verifPortail&email=' + encodeURIComponent(email);
+        const response = await fetch(url, {
+          method: 'GET',
+          credentials: 'omit',
+          cache: 'no-store'
+        });
+        if (!response.ok) {
+          throw new Error('HTTP ' + response.status);
+        }
+        return await response.json();
+      }
+
+      // Méthode 2 (secours) : JSONP
       function verifierEmailJSONP(urlBase, email) {
         return new Promise((resolve, reject) => {
           const callbackName = 'i2k_cb_' + Date.now() + '_' + Math.floor(Math.random() * 10000);
@@ -1038,7 +1040,7 @@
               termine = true;
               clearTimeout(timer);
               nettoyer();
-              reject(new Error('Erreur réseau ou URL invalide'));
+              reject(new Error('Blocage réseau ou multi-compte Google'));
             }
           };
 
@@ -1047,7 +1049,6 @@
         });
       }
 
-      // Soumission du formulaire d'accès
       loginForm.addEventListener('submit', async (e) => {
         e.preventDefault();
         const email = emailInput.value.trim().toLowerCase();
@@ -1058,7 +1059,12 @@
         btnLoginSubmit.textContent = 'Vérification en cours...';
 
         try {
-          const data = await verifierEmailJSONP(AUTH_API_URL, email);
+          let data;
+          try {
+            data = await verifierEmailFetchAnonyme(AUTH_API_URL, email);
+          } catch (errFetch) {
+            data = await verifierEmailJSONP(AUTH_API_URL, email);
+          }
 
           if (data && data.autorise) {
             const session = { autorise: true, email: email, prenom: data.prenom || '' };
@@ -1071,7 +1077,7 @@
             authError.classList.add('visible');
           }
         } catch (err) {
-          authError.textContent = 'Impossible de joindre le serveur de vérification. Vérifiez votre connexion.';
+          authError.textContent = 'Connexion au serveur bloquée (' + (err.message || 'erreur réseau') + '). Vérifiez que le déploiement Apps Script est réglé sur "Tout le monde".';
           authError.classList.add('visible');
         } finally {
           btnLoginSubmit.disabled = false;
@@ -1079,7 +1085,6 @@
         }
       });
 
-      // Déconnexion manuelle
       btnLogout.addEventListener('click', () => {
         try {
           localStorage.removeItem(AUTH_KEY);
@@ -1088,7 +1093,6 @@
         showView('login', false);
       });
 
-      // Navigation interne entre la grille principale et la sous-page des 3 sites
       const btnOpenSites = document.getElementById('btnOpenSites');
       const btnBackHome = document.getElementById('btnBackHome');
 
@@ -1123,7 +1127,6 @@
         }
       });
 
-      // Installation PWA native (beforeinstallprompt)
       let deferredPrompt = null;
       const installBtn = document.getElementById('btnInstallPwa');
 
@@ -1154,7 +1157,6 @@
         });
       }
 
-      // Enregistrement Service Worker
       if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
         window.addEventListener('load', () => {
           navigator.serviceWorker.register('./sw.js').catch(() => {});
