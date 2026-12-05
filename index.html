@@ -16,7 +16,6 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&display=swap" rel="stylesheet">
   <style>
-    /* Variables de thème par défaut (Sombre) */
     :root {
       --bg-page: #0b0d12;
       --bg-card: #12141a;
@@ -35,7 +34,6 @@
       --club-blue: #0055a5;
     }
 
-    /* Thème Clair (High-Key) */
     body.theme-highkey {
       --bg-page: #f1f5f9;
       --bg-card: #f8fafc;
@@ -54,7 +52,6 @@
       --club-blue: #0055a5;
     }
 
-    /* Thème Nuit (Vision nocturne rouge) */
     body.theme-night {
       --bg-page: #040000;
       --bg-card: #0a0202;
@@ -122,7 +119,6 @@
       }
     }
 
-    /* Barre supérieure */
     .top-bar {
       position: sticky;
       top: 0;
@@ -187,6 +183,56 @@
       text-overflow: ellipsis;
     }
 
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-notif {
+      position: relative;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      width: 40px;
+      height: 40px;
+      border-radius: 11px;
+      background: var(--bg-field);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      cursor: pointer;
+      transition: background 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
+    }
+
+    .btn-notif.visible {
+      display: inline-flex;
+    }
+
+    .btn-notif:hover {
+      background: var(--bg-box-hover);
+      border-color: var(--accent);
+    }
+
+    .btn-notif:active {
+      transform: scale(0.95);
+    }
+
+    .notif-dot {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #ef4444;
+      border: 2px solid var(--bg-bar);
+      display: none;
+    }
+
+    .notif-dot.active {
+      display: block;
+    }
+
     .btn-install {
       display: none;
       align-items: center;
@@ -242,7 +288,6 @@
       color: var(--accent-contrast);
     }
 
-    /* Contenu principal */
     .main-content {
       flex: 1;
       padding: 14px 14px 24px 14px;
@@ -251,7 +296,85 @@
       justify-content: flex-start;
     }
 
-    /* Carte d'authentification */
+    /* Bandeau d'alerte in-app */
+    .alert-banner {
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+      background: var(--bg-box);
+      border: 1px solid var(--accent);
+      border-left: 4px solid var(--accent);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      animation: fadeSlideIn 0.25s ease forwards;
+    }
+
+    .alert-banner.visible {
+      display: flex;
+    }
+
+    .alert-banner-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .alert-banner-title {
+      font-family: 'Oswald', sans-serif;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin: 0;
+    }
+
+    .alert-banner-date {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .alert-banner-msg {
+      margin: 0;
+      font-size: 13px;
+      line-height: 1.4;
+      color: var(--text-main);
+    }
+
+    .alert-banner-actions {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 2px;
+    }
+
+    .btn-alert-link {
+      background: var(--accent);
+      color: var(--accent-contrast);
+      border: none;
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    .btn-alert-close {
+      background: transparent;
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
     .auth-card {
       margin: auto 0;
       background: var(--bg-box);
@@ -329,7 +452,6 @@
       display: block;
     }
 
-    /* Gestion des vues */
     .view-section {
       display: none;
       animation: fadeSlideIn 0.24s cubic-bezier(0.16, 1, 0.3, 1) forwards;
@@ -350,7 +472,6 @@
       }
     }
 
-    /* Grille carrée 2 colonnes x 3 lignes (6 tuiles) */
     .square-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
@@ -380,7 +501,6 @@
 
     .square-tile:hover {
       background: var(--bg-box-hover);
-      border-color: var(--accent);
     }
 
     .square-tile:active {
@@ -452,7 +572,6 @@
       border-color: var(--accent);
     }
 
-    /* Sous-page des 3 sites web */
     .subview-header {
       display: flex;
       align-items: center;
@@ -623,7 +742,75 @@
       border: 1px solid var(--border);
     }
 
-    /* Pied de page */
+    /* Modale d'historique des notifications */
+    .notif-modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(0, 0, 0, 0.72);
+      backdrop-filter: blur(4px);
+      padding: 14px;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .notif-modal.open {
+      display: flex;
+    }
+
+    .notif-modal-box {
+      width: 100%;
+      max-width: 520px;
+      height: 82dvh;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+    }
+
+    .notif-modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 14px;
+      background: var(--bg-bar);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .notif-modal-title {
+      margin: 0;
+      font-family: 'Oswald', sans-serif;
+      font-size: 17px;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .notif-modal-close {
+      background: var(--bg-field);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .notif-modal-frame {
+      flex: 1;
+      width: 100%;
+      border: none;
+      background: #ffffff;
+    }
+
     .footer-note {
       margin-top: auto;
       padding: 14px;
@@ -639,7 +826,7 @@
     }
 
     .btn-logout {
-      display: inline-block;
+      display: none;
       background: transparent;
       border: none;
       color: var(--accent);
@@ -684,7 +871,6 @@
 </head>
 <body>
   <div class="app-shell">
-    <!-- BARRE SUPÉRIEURE -->
     <header class="top-bar">
       <div class="brand">
         <span class="brand-badge">I2K</span>
@@ -694,20 +880,30 @@
         </div>
       </div>
 
-      <button type="button" id="btnInstallPwa" class="btn-install" aria-label="Installer l'application">
-        📲 Installer l'appli
-      </button>
+      <div class="top-actions">
+        <button type="button" id="btnNotifCamera" class="btn-notif" aria-label="Actualités et notifications du club" title="Actualités & Alertes I2K">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+            <circle cx="12" cy="13" r="4"/>
+          </svg>
+          <span id="notifDot" class="notif-dot"></span>
+        </button>
+
+        <button type="button" id="btnInstallPwa" class="btn-install" aria-label="Installer l'application">
+          📲 Installer l'appli
+        </button>
+      </div>
 
       <div class="theme-switch" role="group" aria-label="Choix du thème">
         <button type="button" class="theme-btn" data-theme="highkey">☀️ Clair</button>
-        <button type="button" class="theme-btn active" data-theme="dark">🌑 Sombre</button>
+        <button type="button" class="theme-btn" data-theme="dark">🌑 Sombre</button>
         <button type="button" class="theme-btn" data-theme="night">🔴 Nuit</button>
       </div>
     </header>
 
     <main class="main-content">
       <!-- VUE 0 : CONNEXION ADHÉRENT -->
-      <section id="view-login" class="view-section" aria-label="Identification adhérent">
+      <section id="view-login" class="view-section active" aria-label="Identification adhérent">
         <form id="loginForm" class="auth-card">
           <h2 class="auth-title">🔒 Accès réservé aux membres</h2>
           <p class="auth-desc">
@@ -726,10 +922,22 @@
         </form>
       </section>
 
-      <!-- VUE 1 : GRILLE PRINCIPALE DU PORTAIL (6 TUILES : 2 COLONNES x 3 LIGNES) -->
-      <section id="view-home" class="view-section active" aria-label="Accueil du portail">
+      <!-- VUE 1 : GRILLE PRINCIPALE DU PORTAIL -->
+      <section id="view-home" class="view-section" aria-label="Accueil du portail">
+        <!-- Encart d'alerte dynamique -->
+        <div id="alertBanner" class="alert-banner" role="region" aria-label="Dernière actualité du club">
+          <div class="alert-banner-top">
+            <h3 id="alertBannerTitle" class="alert-banner-title">📷 Actualité Club</h3>
+            <span id="alertBannerDate" class="alert-banner-date"></span>
+          </div>
+          <p id="alertBannerMsg" class="alert-banner-msg"></p>
+          <div class="alert-banner-actions">
+            <a id="alertBannerLink" class="btn-alert-link" href="#" target="_blank" rel="noopener noreferrer" style="display:none;">Ouvrir</a>
+            <button type="button" id="btnAlertDismiss" class="btn-alert-close">Fermer</button>
+          </div>
+        </div>
+
         <nav class="square-grid" aria-label="Accès rapides">
-          <!-- Tuile 1 : Sites Web Club -->
           <button type="button" id="btnOpenSites" class="square-tile" aria-label="Ouvrir les 3 espaces web du club">
             <div class="tile-icon" aria-hidden="true">
               <img src="./icon-sites-club.png" alt="Sites Web Club" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
@@ -749,7 +957,6 @@
             <span class="tile-badge">3 Espaces I2K</span>
           </button>
 
-          <!-- Tuile 2 : Météo Photo -->
           <a class="square-tile" href="https://secretariatclubphoto.github.io/Meteo-et-Phenomenes-Photo/" target="_blank" rel="noopener noreferrer">
             <div class="tile-icon" aria-hidden="true">
               <img src="https://secretariatclubphoto.github.io/Meteo-et-Phenomenes-Photo/icon-192.png" alt="" onerror="this.style.display='none';this.nextElementSibling.style.display='inline';">
@@ -759,7 +966,6 @@
             <span class="tile-badge">Lumière &amp; Ciel</span>
           </a>
 
-          <!-- Tuile 3 : Boîte à Outils -->
           <a class="square-tile" href="https://secretariatclubphoto.github.io/outils-photo/" target="_blank" rel="noopener noreferrer">
             <div class="tile-icon" aria-hidden="true">
               <img src="https://secretariatclubphoto.github.io/outils-photo/icon-192.png" alt="" onerror="this.style.display='none';this.nextElementSibling.style.display='inline';">
@@ -769,7 +975,6 @@
             <span class="tile-badge">68 Outils</span>
           </a>
 
-          <!-- Tuile 4 : Lexique Photo -->
           <a class="square-tile" href="https://secretariatclubphoto.github.io/Termes/" target="_blank" rel="noopener noreferrer">
             <div class="tile-icon" aria-hidden="true">
               <img src="https://secretariatclubphoto.github.io/Termes/icon-192.png" alt="" onerror="this.style.display='none';this.nextElementSibling.style.display='inline';">
@@ -779,7 +984,6 @@
             <span class="tile-badge">Termes &amp; Définitions</span>
           </a>
 
-          <!-- Tuile 5 : Géolocalisation -->
           <a class="square-tile" href="https://secretariatclubphoto.github.io/geolocalisation/" target="_blank" rel="noopener noreferrer">
             <div class="tile-icon" aria-hidden="true">
               <img src="https://secretariatclubphoto.github.io/geolocalisation/icon-192.png" alt="" onerror="this.style.display='none';this.nextElementSibling.style.display='inline';">
@@ -789,7 +993,6 @@
             <span class="tile-badge">Spots &amp; Carte</span>
           </a>
 
-          <!-- Tuile 6 : Check-list (Nouvel ajout) -->
           <a class="square-tile" href="https://secretariatclubphoto.github.io/check-list/" target="_blank" rel="noopener noreferrer">
             <div class="tile-icon" aria-hidden="true">
               <img src="./icon-check.png" alt="Check-list Sac Photo" onerror="this.style.display='none';this.nextElementSibling.style.display='inline';">
@@ -823,7 +1026,6 @@
         </div>
 
         <div class="sites-list">
-          <!-- Site 1 : Site du Club -->
           <a class="site-card" href="https://sites.google.com/view/image-2000/accueil" target="_blank" rel="noopener noreferrer">
             <div class="site-svg-box" aria-hidden="true">
               <img src="./icon-site-i2k.png" alt="Site du Club Image 2000" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
@@ -850,7 +1052,6 @@
             </span>
           </a>
 
-          <!-- Site 2 : Technique Photo -->
           <a class="site-card" href="https://sites.google.com/view/technique-photo/accueil" target="_blank" rel="noopener noreferrer">
             <div class="site-svg-box" aria-hidden="true">
               <img src="./icon-technique.png" alt="Technique Photo" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
@@ -882,7 +1083,6 @@
             </span>
           </a>
 
-          <!-- Site 3 : Lightroom Classic -->
           <a class="site-card" href="https://sites.google.com/view/lightroom-classic/accueil" target="_blank" rel="noopener noreferrer">
             <div class="site-svg-box" aria-hidden="true">
               <img src="./icon-lightroom.png" alt="Lightroom Classic" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
@@ -915,18 +1115,31 @@
       </section>
     </main>
 
-    <!-- PIED DE PAGE -->
     <footer class="footer-note">
       <span>Photo Club Image 2000 • Portail Mobile PWA</span>
       <button type="button" id="btnLogout" class="btn-logout">Se déconnecter</button>
     </footer>
   </div>
 
+  <!-- MODALE D'HISTORIQUE DES NOTIFICATIONS -->
+  <div id="notifModal" class="notif-modal" role="dialog" aria-modal="true" aria-labelledby="notifModalTitle">
+    <div class="notif-modal-box">
+      <div class="notif-modal-header">
+        <h3 id="notifModalTitle" class="notif-modal-title">📷 Mises à jour • Image 2000</h3>
+        <button type="button" id="btnCloseNotifModal" class="notif-modal-close">Fermer ✕</button>
+      </div>
+      <iframe id="notifModalFrame" class="notif-modal-frame" title="Historique des notifications du club"></iframe>
+    </div>
+  </div>
+
   <script>
     (function () {
       const AUTH_API_URL = 'https://script.google.com/macros/s/AKfycbw5pRnmLlUEHHwjMfIrM-t11OjVvUAi4hXHge-uIG47ZJ88TbxFCVglABOoQz8ipctE6g/exec';
+      const NOTIF_API_URL = 'https://script.google.com/macros/s/AKfycbwXecee0XDJuaUd9a13nHO0c841rHAR3wZUHox-xYl1GrnQSuIRgDU6gkV4y3Qp52P1ug/exec';
+
       const AUTH_KEY = 'i2k_portail_auth_v1';
       const THEME_KEY = 'i2k_portail_theme_v1';
+      const LAST_NOTIF_ID_KEY = 'i2k_portail_last_notif_id_v1';
 
       const themeButtons = document.querySelectorAll('.theme-btn');
       const metaThemeColor = document.querySelector('meta[name="theme-color"]');
@@ -937,7 +1150,6 @@
         night: { color: '#160303' }
       };
 
-      /* Gestion des thèmes Clair / Sombre / Nuit */
       function applyTheme(themeName) {
         const validTheme = themeMeta[themeName] ? themeName : 'dark';
         document.body.classList.remove('theme-highkey', 'theme-night');
@@ -972,7 +1184,6 @@
         });
       });
 
-      /* Gestion des vues (Accueil, Sous-page Sites, Connexion) */
       const viewLogin = document.getElementById('view-login');
       const viewHome = document.getElementById('view-home');
       const viewSites = document.getElementById('view-sites');
@@ -982,8 +1193,129 @@
       const btnLoginSubmit = document.getElementById('btnLoginSubmit');
       const btnLogout = document.getElementById('btnLogout');
       const brandSubText = document.getElementById('brandSubText');
-      const btnOpenSites = document.getElementById('btnOpenSites');
-      const btnBackHome = document.getElementById('btnBackHome');
+
+      // Éléments Notifications
+      const btnNotifCamera = document.getElementById('btnNotifCamera');
+      const notifDot = document.getElementById('notifDot');
+      const alertBanner = document.getElementById('alertBanner');
+      const alertBannerTitle = document.getElementById('alertBannerTitle');
+      const alertBannerDate = document.getElementById('alertBannerDate');
+      const alertBannerMsg = document.getElementById('alertBannerMsg');
+      const alertBannerLink = document.getElementById('alertBannerLink');
+      const btnAlertDismiss = document.getElementById('btnAlertDismiss');
+      const notifModal = document.getElementById('notifModal');
+      const notifModalFrame = document.getElementById('notifModalFrame');
+      const btnCloseNotifModal = document.getElementById('btnCloseNotifModal');
+
+      let latestNotifData = null;
+
+      function triggerSystemNotification(notif) {
+        if (!('Notification' in window) || Notification.permission !== 'granted') {
+          return;
+        }
+        const title = notif.Titre || notif.titre || 'Photo Club Image 2000';
+        const body = notif.Message || notif.message || 'Nouvelle information disponible sur le portail.';
+        const url = notif.Lien || notif.lien || '';
+        const tagId = 'i2k-notif-' + (notif.ID || notif.id || Date.now());
+
+        const options = {
+          body: body,
+          icon: './icon-192.png',
+          badge: './icon-192.png',
+          tag: tagId,
+          data: { url: url }
+        };
+
+        try {
+          if ('serviceWorker' in navigator && navigator.serviceWorker.controller) {
+            navigator.serviceWorker.ready.then((reg) => {
+              reg.showNotification(title, options);
+            }).catch(() => {
+              const n = new Notification(title, options);
+              if (url) n.onclick = () => window.open(url, '_blank', 'noopener');
+            });
+          } else {
+            const n = new Notification(title, options);
+            if (url) n.onclick = () => window.open(url, '_blank', 'noopener');
+          }
+        } catch (err) {}
+      }
+
+      async function checkClubNotifications() {
+        try {
+          const response = await fetch(NOTIF_API_URL + '?mode=json', { cache: 'no-store' });
+          if (!response.ok) return;
+          const data = await response.json();
+          if (!data || (!data.Titre && !data.titre && !data.Message && !data.message)) return;
+
+          latestNotifData = data;
+          const notifId = String(data.ID || data.id || (data.Date + '_' + data.Titre));
+          let lastSeenId = '';
+          try {
+            lastSeenId = localStorage.getItem(LAST_NOTIF_ID_KEY) || '';
+          } catch (e) {}
+
+          if (notifId && notifId !== lastSeenId) {
+            notifDot.classList.add('active');
+
+            alertBannerTitle.textContent = '📷 ' + (data.Titre || data.titre || 'Actualité Club');
+            alertBannerDate.textContent = data.Date || data.date || '';
+            alertBannerMsg.textContent = data.Message || data.message || '';
+
+            const lien = data.Lien || data.lien || '';
+            if (lien && lien.trim() !== '') {
+              alertBannerLink.href = lien.trim();
+              alertBannerLink.style.display = 'inline-block';
+            } else {
+              alertBannerLink.style.display = 'none';
+            }
+
+            alertBanner.classList.add('visible');
+
+            // Déclenche l'alerte système locale si autorisée par l'utilisateur
+            triggerSystemNotification(data);
+          }
+        } catch (err) {}
+      }
+
+      function markCurrentNotifAsRead() {
+        notifDot.classList.remove('active');
+        alertBanner.classList.remove('visible');
+        if (latestNotifData) {
+          const notifId = String(latestNotifData.ID || latestNotifData.id || (latestNotifData.Date + '_' + latestNotifData.Titre));
+          try {
+            localStorage.setItem(LAST_NOTIF_ID_KEY, notifId);
+          } catch (e) {}
+        }
+      }
+
+      btnAlertDismiss.addEventListener('click', markCurrentNotifAsRead);
+
+      btnNotifCamera.addEventListener('click', async () => {
+        if ('Notification' in window && Notification.permission === 'default') {
+          try {
+            const perm = await Notification.requestPermission();
+            if (perm === 'granted' && latestNotifData) {
+              triggerSystemNotification(latestNotifData);
+            }
+          } catch (e) {}
+        }
+        markCurrentNotifAsRead();
+        if (!notifModalFrame.src) {
+          notifModalFrame.src = NOTIF_API_URL + '?page=notifvisu';
+        }
+        notifModal.classList.add('open');
+      });
+
+      btnCloseNotifModal.addEventListener('click', () => {
+        notifModal.classList.remove('open');
+      });
+
+      notifModal.addEventListener('click', (e) => {
+        if (e.target === notifModal) {
+          notifModal.classList.remove('open');
+        }
+      });
 
       function showView(target, pushHistory = true) {
         viewLogin.classList.remove('active');
@@ -993,120 +1325,136 @@
         if (target === 'login') {
           viewLogin.classList.add('active');
           btnLogout.style.display = 'none';
+          btnNotifCamera.classList.remove('visible');
           brandSubText.textContent = 'Image 2000 • Vitrolles';
         } else if (target === 'sites') {
           viewSites.classList.add('active');
           btnLogout.style.display = 'inline-block';
+          btnNotifCamera.classList.add('visible');
           if (pushHistory && window.history && window.history.pushState) {
             window.history.pushState({ view: 'sites' }, '', '#sites');
           }
         } else {
           viewHome.classList.add('active');
           btnLogout.style.display = 'inline-block';
-          if (pushHistory && window.history && window.history.pushState && window.location.hash === '#sites') {
-            window.history.pushState({ view: 'home' }, '', window.location.pathname + window.location.search);
+          btnNotifCamera.classList.add('visible');
+          if (pushHistory && window.history && window.history.pushState) {
+            window.history.pushState({ view: 'home' }, '', '#home');
           }
         }
       }
 
-      /* Navigation entre la grille principale et la sous-page des 3 sites */
-      if (btnOpenSites) {
-        btnOpenSites.addEventListener('click', () => {
-          showView('sites', true);
-        });
+      function unlockPortal(member) {
+        if (member && member.prenom) {
+          brandSubText.textContent = 'Bienvenue ' + member.prenom + ' • Image 2000';
+        } else {
+          brandSubText.textContent = 'Espace Membre • Image 2000';
+        }
+        showView('home', false);
+        checkClubNotifications();
       }
 
-      if (btnBackHome) {
-        btnBackHome.addEventListener('click', () => {
-          showView('home', true);
-        });
+      let savedAuth = null;
+      try {
+        const raw = localStorage.getItem(AUTH_KEY);
+        if (raw) savedAuth = JSON.parse(raw);
+      } catch (e) {}
+
+      if (savedAuth && savedAuth.email) {
+        unlockPortal(savedAuth);
+      } else {
+        showView('login', false);
       }
 
-      window.addEventListener('popstate', () => {
-        if (window.location.hash === '#sites') {
+      loginForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const email = emailInput.value.trim().toLowerCase();
+        if (!email) return;
+
+        authError.classList.remove('visible');
+        btnLoginSubmit.disabled = true;
+        btnLoginSubmit.textContent = 'Vérification en cours...';
+
+        try {
+          const response = await fetch(AUTH_API_URL + '?email=' + encodeURIComponent(email));
+          const result = await response.json();
+
+          if (result && result.authorized) {
+            const memberData = {
+              email: email,
+              prenom: result.prenom || '',
+              nom: result.nom || '',
+              ts: Date.now()
+            };
+            try {
+              localStorage.setItem(AUTH_KEY, JSON.stringify(memberData));
+            } catch (err) {}
+            unlockPortal(memberData);
+          } else {
+            authError.textContent = (result && result.message)
+              ? result.message
+              : "Cette adresse e-mail n'est pas reconnue parmi les membres actifs du Photo Club Image 2000.";
+            authError.classList.add('visible');
+          }
+        } catch (err) {
+          authError.textContent = "Impossible de contacter le serveur d'authentification. Vérifiez votre connexion internet.";
+          authError.classList.add('visible');
+        } finally {
+          btnLoginSubmit.disabled = false;
+          btnLoginSubmit.textContent = 'Accéder au portail';
+        }
+      });
+
+      btnLogout.addEventListener('click', () => {
+        try {
+          localStorage.removeItem(AUTH_KEY);
+        } catch (e) {}
+        emailInput.value = '';
+        showView('login', false);
+      });
+
+      document.getElementById('btnOpenSites').addEventListener('click', () => {
+        showView('sites', true);
+      });
+
+      document.getElementById('btnBackHome').addEventListener('click', () => {
+        showView('home', true);
+      });
+
+      window.addEventListener('popstate', (e) => {
+        if (e.state && e.state.view === 'sites') {
           showView('sites', false);
-        } else if (!viewLogin.classList.contains('active')) {
+        } else if (localStorage.getItem(AUTH_KEY)) {
           showView('home', false);
         }
       });
 
-      /* Gestion de la déconnexion / connexion adhérent */
-      if (btnLogout) {
-        btnLogout.addEventListener('click', () => {
-          try {
-            localStorage.removeItem(AUTH_KEY);
-          } catch (e) {}
-          showView('login', false);
-        });
-      }
-
-      if (loginForm) {
-        loginForm.addEventListener('submit', async (e) => {
-          e.preventDefault();
-          const email = emailInput.value.trim().toLowerCase();
-          if (!email) return;
-
-          authError.classList.remove('visible');
-          btnLoginSubmit.disabled = true;
-          btnLoginSubmit.textContent = 'Vérification...';
-
-          try {
-            const response = await fetch(`${AUTH_API_URL}?email=${encodeURIComponent(email)}`);
-            const data = await response.json();
-
-            if (data && (data.authorized === true || data.status === 'ok' || data.valid === true)) {
-              try {
-                localStorage.setItem(AUTH_KEY, JSON.stringify({ email, ts: Date.now() }));
-              } catch (err) {}
-              brandSubText.textContent = `Membre • ${email}`;
-              showView('home', false);
-            } else {
-              authError.textContent = "Adresse e-mail non reconnue parmi les membres actifs du Photo Club Image 2000.";
-              authError.classList.add('visible');
-            }
-          } catch (err) {
-            authError.textContent = "Impossible de contacter le serveur de vérification. Vérifiez votre connexion internet.";
-            authError.classList.add('visible');
-          } finally {
-            btnLoginSubmit.disabled = false;
-            btnLoginSubmit.textContent = 'Accéder au portail';
-          }
-        });
-      }
-
-      /* Gestion installation PWA */
+      // PWA Install Prompt
       let deferredPrompt = null;
       const btnInstallPwa = document.getElementById('btnInstallPwa');
 
       window.addEventListener('beforeinstallprompt', (e) => {
         e.preventDefault();
         deferredPrompt = e;
-        if (btnInstallPwa) {
-          btnInstallPwa.classList.add('visible');
-        }
+        btnInstallPwa.classList.add('visible');
       });
 
-      if (btnInstallPwa) {
-        btnInstallPwa.addEventListener('click', async () => {
-          if (!deferredPrompt) return;
-          deferredPrompt.prompt();
-          await deferredPrompt.userChoice;
-          deferredPrompt = null;
-          btnInstallPwa.classList.remove('visible');
-        });
-      }
+      btnInstallPwa.addEventListener('click', async () => {
+        if (!deferredPrompt) return;
+        deferredPrompt.prompt();
+        await deferredPrompt.userChoice;
+        deferredPrompt = null;
+        btnInstallPwa.classList.remove('visible');
+      });
 
-      /* Affichage direct de la grille principale (#view-home) pour l'aperçu immédiat */
-      try {
-        const savedAuth = localStorage.getItem(AUTH_KEY);
-        if (savedAuth) {
-          const parsed = JSON.parse(savedAuth);
-          if (parsed && parsed.email) {
-            brandSubText.textContent = `Membre • ${parsed.email}`;
-          }
-        }
-      } catch (e) {}
-      showView('home', false);
+      window.addEventListener('appinstalled', () => {
+        btnInstallPwa.classList.remove('visible');
+        deferredPrompt = null;
+      });
+
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      }
     })();
   </script>
 </body>
