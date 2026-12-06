@@ -1,4 +1,4 @@
-const CACHE_NAME = 'i2k-portail-cache-v3';
+const CACHE_NAME = 'i2k-portail-cache-v4';
 
 const ASSETS_TO_CACHE = [
   './',
@@ -12,45 +12,35 @@ const ASSETS_TO_CACHE = [
   './icon-technique.png'
 ];
 
-// Installation : mise en cache des ressources locales et activation immédiate
 self.addEventListener('install', (event) => {
   self.skipWaiting();
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => {
-      return cache.addAll(ASSETS_TO_CACHE);
-    })
+    caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS_TO_CACHE))
   );
 });
 
-// Activation : suppression des anciens caches et prise de contrôle immédiate
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys()
-      .then((cacheNames) => {
-        return Promise.all(
+      .then((cacheNames) =>
+        Promise.all(
           cacheNames.map((cacheName) => {
             if (cacheName !== CACHE_NAME) {
               return caches.delete(cacheName);
             }
           })
-        );
-      })
+        )
+      )
       .then(() => self.clients.claim())
   );
 });
 
-// Interception réseau : Network-First pour HTML, exclusion des appels externes (Apps Script)
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
 
   const requestUrl = new URL(event.request.url);
+  if (requestUrl.origin !== self.location.origin) return;
 
-  // Ne jamais intercepter les requêtes externes (Google Apps Script, Google Fonts, autres dépôts)
-  if (requestUrl.origin !== self.location.origin) {
-    return;
-  }
-
-  // Stratégie Network-First pour les pages HTML afin de toujours charger les mises à jour GitHub
   if (
     event.request.mode === 'navigate' ||
     requestUrl.pathname.endsWith('/') ||
@@ -60,9 +50,7 @@ self.addEventListener('fetch', (event) => {
       fetch(event.request)
         .then((networkResponse) => {
           const responseClone = networkResponse.clone();
-          caches.open(CACHE_NAME).then((cache) => {
-            cache.put(event.request, responseClone);
-          });
+          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, responseClone));
           return networkResponse;
         })
         .catch(() => caches.match(event.request))
@@ -70,19 +58,37 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Stratégie Cache-First avec fallback réseau pour les icônes et le manifeste locaux
   event.respondWith(
     caches.match(event.request).then((cachedResponse) => {
       return (
         cachedResponse ||
         fetch(event.request).then((networkResponse) => {
           const responseClone = networkResponse.clone();
-          caches.open(CACHE_NAME).then((cache) => {
-            cache.put(event.request, responseClone);
-          });
+          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, responseClone));
           return networkResponse;
         })
       );
+    })
+  );
+});
+
+// Gestion du clic sur une notification système
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  const targetUrl = (event.notification.data && event.notification.data.url)
+    ? event.notification.data.url
+    : './index.html';
+
+  event.waitUntil(
+    clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clientList) => {
+      for (const client of clientList) {
+        if (client.url.includes('index.html') && 'focus' in client) {
+          return client.focus();
+        }
+      }
+      if (clients.openWindow) {
+        return clients.openWindow(targetUrl);
+      }
     })
   );
 });
