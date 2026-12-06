@@ -296,6 +296,39 @@
       justify-content: flex-start;
     }
 
+    /* Panneau de test privé (actif uniquement avec ?testnotif=1) */
+    .test-notif-panel {
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+      background: rgba(245, 158, 11, 0.12);
+      border: 1px dashed var(--accent);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 14px;
+    }
+
+    .test-notif-panel.visible {
+      display: flex;
+    }
+
+    .test-notif-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn-test-push {
+      background: var(--accent);
+      color: var(--accent-contrast);
+      border: none;
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
     /* Bandeau d'alerte in-app */
     .alert-banner {
       display: none;
@@ -924,6 +957,16 @@
 
       <!-- VUE 1 : GRILLE PRINCIPALE DU PORTAIL -->
       <section id="view-home" class="view-section" aria-label="Accueil du portail">
+        <!-- Panneau de test privé (actif uniquement avec ?testnotif=1) -->
+        <div id="testNotifPanel" class="test-notif-panel">
+          <strong style="font-size:13px;color:var(--accent);">🧪 Mode Test Push Privé (visible uniquement par vous)</strong>
+          <div class="test-notif-row">
+            <button type="button" id="btnTestPushNow" class="btn-test-push">Tester maintenant</button>
+            <button type="button" id="btnTestPushDelay" class="btn-test-push">Tester dans 5s (verrouiller l'écran)</button>
+          </div>
+          <span id="testPushStatus" style="font-size:11.5px;color:var(--text-muted);"></span>
+        </div>
+
         <!-- Encart d'alerte dynamique -->
         <div id="alertBanner" class="alert-banner" role="region" aria-label="Dernière actualité du club">
           <div class="alert-banner-top">
@@ -1209,36 +1252,105 @@
 
       let latestNotifData = null;
 
-      function triggerSystemNotification(notif) {
-        if (!('Notification' in window) || Notification.permission !== 'granted') {
-          return;
+      // Génère une icône appareil photo blanche sur fond transparent (96x96) pour la barre d'état Android
+      function getCameraBadgeDataUrl() {
+        try {
+          const canvas = document.createElement('canvas');
+          canvas.width = 96;
+          canvas.height = 96;
+          const ctx = canvas.getContext('2d');
+          ctx.fillStyle = '#ffffff';
+
+          // Corps de l'appareil photo
+          ctx.beginPath();
+          ctx.roundRect(10, 28, 76, 52, 10);
+          ctx.fill();
+
+          // Viseur supérieur
+          ctx.beginPath();
+          ctx.roundRect(30, 16, 36, 16, 5);
+          ctx.fill();
+
+          // Découpe transparente de l'objectif
+          ctx.globalCompositeOperation = 'destination-out';
+          ctx.beginPath();
+          ctx.arc(48, 54, 18, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Centre de l'objectif blanc
+          ctx.globalCompositeOperation = 'source-over';
+          ctx.beginPath();
+          ctx.arc(48, 54, 10, 0, Math.PI * 2);
+          ctx.fill();
+
+          return canvas.toDataURL('image/png');
+        } catch (e) {
+          return './icon-192.png';
         }
-        const title = notif.Titre || notif.titre || 'Photo Club Image 2000';
+      }
+
+      async function triggerSystemNotification(notif) {
+        if (!('Notification' in window)) return;
+
+        if (Notification.permission === 'default') {
+          await Notification.requestPermission();
+        }
+        if (Notification.permission !== 'granted') return;
+
+        const rawTitle = notif.Titre || notif.titre || 'Photo Club Image 2000';
+        const title = rawTitle.startsWith('📷') ? rawTitle : '📷 ' + rawTitle;
         const body = notif.Message || notif.message || 'Nouvelle information disponible sur le portail.';
-        const url = notif.Lien || notif.lien || '';
+        const url = notif.Lien || notif.lien || './index.html';
         const tagId = 'i2k-notif-' + (notif.ID || notif.id || Date.now());
+        const cameraBadge = getCameraBadgeDataUrl();
 
         const options = {
           body: body,
           icon: './icon-192.png',
-          badge: './icon-192.png',
+          badge: cameraBadge,
           tag: tagId,
+          renotify: true,
+          vibrate: [150, 80, 150],
           data: { url: url }
         };
 
         try {
-          if ('serviceWorker' in navigator && navigator.serviceWorker.controller) {
-            navigator.serviceWorker.ready.then((reg) => {
-              reg.showNotification(title, options);
-            }).catch(() => {
-              const n = new Notification(title, options);
-              if (url) n.onclick = () => window.open(url, '_blank', 'noopener');
-            });
-          } else {
-            const n = new Notification(title, options);
-            if (url) n.onclick = () => window.open(url, '_blank', 'noopener');
+          if ('serviceWorker' in navigator) {
+            const reg = await navigator.serviceWorker.ready;
+            await reg.showNotification(title, options);
           }
-        } catch (err) {}
+        } catch (err) {
+          console.error('Erreur notification système :', err);
+        }
+      }
+
+      // Activation du mode test privé via ?testnotif=1 dans l'URL
+      const urlParams = new URLSearchParams(window.location.search);
+      if (urlParams.get('testnotif') === '1') {
+        const testPanel = document.getElementById('testNotifPanel');
+        const testStatus = document.getElementById('testPushStatus');
+        testPanel.classList.add('visible');
+
+        const sampleNotif = {
+          ID: 'test-' + Date.now(),
+          Titre: 'Test Alerte Photo Club I2K',
+          Message: 'Ceci est un test privé avec icône appareil photo. Aucun membre ne la reçoit.',
+          Lien: 'https://sites.google.com/view/image-2000/accueil'
+        };
+
+        document.getElementById('btnTestPushNow').addEventListener('click', async () => {
+          testStatus.textContent = 'Envoi en cours...';
+          await triggerSystemNotification(sampleNotif);
+          testStatus.textContent = 'Notification envoyée (vérifiez la barre d’état).';
+        });
+
+        document.getElementById('btnTestPushDelay').addEventListener('click', () => {
+          testStatus.textContent = 'Déclenchement dans 5 secondes... Verrouillez votre écran ou quittez l’appli.';
+          setTimeout(async () => {
+            sampleNotif.ID = 'test-' + Date.now();
+            await triggerSystemNotification(sampleNotif);
+          }, 5000);
+        });
       }
 
       async function checkClubNotifications() {
