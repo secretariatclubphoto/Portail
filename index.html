@@ -1333,25 +1333,35 @@
         }
       }
 
-      // Initialisation OneSignal Web Push v16 (fonctionne appli fermée)
+      // Initialisation OneSignal Web Push v16 (gère aussi sw.js via OneSignalSDKWorker.js)
       let oneSignalInstance = null;
       window.OneSignalDeferred = window.OneSignalDeferred || [];
       window.OneSignalDeferred.push(async function (OneSignal) {
         if (!ONESIGNAL_APP_ID) return;
 
-        const basePath = window.location.pathname.replace(/[^/]*$/, '');
-        await OneSignal.init({
-          appId: ONESIGNAL_APP_ID,
-          serviceWorkerParam: { scope: basePath },
-          serviceWorkerPath: basePath + 'OneSignalSDKWorker.js',
-          notifyButton: { enable: false }
-        });
+        try {
+          const basePath = window.location.pathname.replace(/[^/]*$/, '');
+          const cleanSwPath = (basePath + 'OneSignalSDKWorker.js').replace(/^\/+/, '');
 
-        oneSignalInstance = OneSignal;
+          await OneSignal.init({
+            appId: ONESIGNAL_APP_ID,
+            serviceWorkerParam: { scope: basePath },
+            serviceWorkerPath: cleanSwPath,
+            notifyButton: { enable: false }
+          });
 
-        // Applique le tag rôle (admin_test uniquement si activé sur ce téléphone, sinon membre)
-        const isAdminTest = localStorage.getItem(ADMIN_TEST_DEVICE_KEY) === '1';
-        OneSignal.User.addTag('role', isAdminTest ? 'admin_test' : 'membre');
+          oneSignalInstance = OneSignal;
+
+          // Si la permission navigateur était déjà accordée, force l'inscription auprès de OneSignal
+          if ('Notification' in window && Notification.permission === 'granted') {
+            await OneSignal.User.PushSubscription.optIn();
+          }
+
+          const isAdminTest = localStorage.getItem(ADMIN_TEST_DEVICE_KEY) === '1';
+          OneSignal.User.addTag('role', isAdminTest ? 'admin_test' : 'membre');
+        } catch (err) {
+          console.error('Erreur initialisation OneSignal :', err);
+        }
       });
 
       // Activation du mode test privé via ?testnotif=1 dans l'URL
@@ -1369,6 +1379,7 @@
             }
             if (oneSignalInstance) {
               await oneSignalInstance.Notifications.requestPermission();
+              await oneSignalInstance.User.PushSubscription.optIn();
               oneSignalInstance.User.addTag('role', 'admin_test');
               testStatus.textContent = '✅ Téléphone enregistré avec le tag "role = admin_test". Vous seul recevrez les tests Apps Script.';
             } else {
@@ -1455,6 +1466,7 @@
         if (oneSignalInstance) {
           try {
             await oneSignalInstance.Notifications.requestPermission();
+            await oneSignalInstance.User.PushSubscription.optIn();
           } catch (e) {}
         } else if ('Notification' in window && Notification.permission === 'default') {
           try {
@@ -1615,10 +1627,6 @@
         btnInstallPwa.classList.remove('visible');
         deferredPrompt = null;
       });
-
-      if ('serviceWorker' in navigator) {
-        navigator.serviceWorker.register('./sw.js').catch(() => {});
-      }
     })();
   </script>
 </body>
