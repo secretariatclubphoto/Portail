@@ -1,4 +1,5 @@
-const CACHE_NAME = 'i2k-portail-cache-v4';
+// Service Worker PWA — Photo Club Image 2000
+const CACHE_NAME = 'i2k-portail-cache-v5';
 
 const ASSETS_TO_CACHE = [
   './',
@@ -72,7 +73,7 @@ self.addEventListener('fetch', (event) => {
   );
 });
 
-// Gestion du clic sur une notification système
+// Gestion du clic sur une notification locale
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
   const targetUrl = (event.notification.data && event.notification.data.url)
