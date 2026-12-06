@@ -15,6 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
   <style>
     :root {
       --bg-page: #0b0d12;
@@ -327,6 +328,11 @@
       font-size: 12px;
       font-weight: 700;
       cursor: pointer;
+    }
+
+    .btn-test-push.secondary {
+      background: var(--club-blue);
+      color: #ffffff;
     }
 
     /* Bandeau d'alerte in-app */
@@ -959,10 +965,11 @@
       <section id="view-home" class="view-section" aria-label="Accueil du portail">
         <!-- Panneau de test privé (actif uniquement avec ?testnotif=1) -->
         <div id="testNotifPanel" class="test-notif-panel">
-          <strong style="font-size:13px;color:var(--accent);">🧪 Mode Test Push Privé (visible uniquement par vous)</strong>
+          <strong style="font-size:13px;color:var(--accent);">🧪 Mode Test Push Privé — Photo Club Image 2000</strong>
           <div class="test-notif-row">
-            <button type="button" id="btnTestPushNow" class="btn-test-push">Tester maintenant</button>
-            <button type="button" id="btnTestPushDelay" class="btn-test-push">Tester dans 5s (verrouiller l'écran)</button>
+            <button type="button" id="btnRegisterAdminDevice" class="btn-test-push secondary">1. Déclarer ce téléphone en Test Admin</button>
+            <button type="button" id="btnDownloadCameraBadge" class="btn-test-push">2. Télécharger badge-camera.png</button>
+            <button type="button" id="btnTestPushDelay" class="btn-test-push">3. Test local dans 5s</button>
           </div>
           <span id="testPushStatus" style="font-size:11.5px;color:var(--text-muted);"></span>
         </div>
@@ -1179,10 +1186,12 @@
     (function () {
       const AUTH_API_URL = 'https://script.google.com/macros/s/AKfycbw5pRnmLlUEHHwjMfIrM-t11OjVvUAi4hXHge-uIG47ZJ88TbxFCVglABOoQz8ipctE6g/exec';
       const NOTIF_API_URL = 'https://script.google.com/macros/s/AKfycbwXecee0XDJuaUd9a13nHO0c841rHAR3wZUHox-xYl1GrnQSuIRgDU6gkV4y3Qp52P1ug/exec';
+      const ONESIGNAL_APP_ID = '843ddbb3-0571-49d7-8767-7b32ba508ca8';
 
       const AUTH_KEY = 'i2k_portail_auth_v1';
       const THEME_KEY = 'i2k_portail_theme_v1';
       const LAST_NOTIF_ID_KEY = 'i2k_portail_last_notif_id_v1';
+      const ADMIN_TEST_DEVICE_KEY = 'i2k_admin_test_device_v1';
 
       const themeButtons = document.querySelectorAll('.theme-btn');
       const metaThemeColor = document.querySelector('meta[name="theme-color"]');
@@ -1324,6 +1333,27 @@
         }
       }
 
+      // Initialisation OneSignal Web Push v16 (fonctionne appli fermée)
+      let oneSignalInstance = null;
+      window.OneSignalDeferred = window.OneSignalDeferred || [];
+      window.OneSignalDeferred.push(async function (OneSignal) {
+        if (!ONESIGNAL_APP_ID) return;
+
+        const basePath = window.location.pathname.replace(/[^/]*$/, '');
+        await OneSignal.init({
+          appId: ONESIGNAL_APP_ID,
+          serviceWorkerParam: { scope: basePath },
+          serviceWorkerPath: basePath + 'OneSignalSDKWorker.js',
+          notifyButton: { enable: false }
+        });
+
+        oneSignalInstance = OneSignal;
+
+        // Applique le tag rôle (admin_test uniquement si activé sur ce téléphone, sinon membre)
+        const isAdminTest = localStorage.getItem(ADMIN_TEST_DEVICE_KEY) === '1';
+        OneSignal.User.addTag('role', isAdminTest ? 'admin_test' : 'membre');
+      });
+
       // Activation du mode test privé via ?testnotif=1 dans l'URL
       const urlParams = new URLSearchParams(window.location.search);
       if (urlParams.get('testnotif') === '1') {
@@ -1331,24 +1361,44 @@
         const testStatus = document.getElementById('testPushStatus');
         testPanel.classList.add('visible');
 
-        const sampleNotif = {
-          ID: 'test-' + Date.now(),
-          Titre: 'Test Alerte Photo Club I2K',
-          Message: 'Ceci est un test privé avec icône appareil photo. Aucun membre ne la reçoit.',
-          Lien: 'https://sites.google.com/view/image-2000/accueil'
-        };
+        document.getElementById('btnRegisterAdminDevice').addEventListener('click', async () => {
+          try {
+            localStorage.setItem(ADMIN_TEST_DEVICE_KEY, '1');
+            if ('Notification' in window && Notification.permission !== 'granted') {
+              await Notification.requestPermission();
+            }
+            if (oneSignalInstance) {
+              await oneSignalInstance.Notifications.requestPermission();
+              oneSignalInstance.User.addTag('role', 'admin_test');
+              testStatus.textContent = '✅ Téléphone enregistré avec le tag "role = admin_test". Vous seul recevrez les tests Apps Script.';
+            } else {
+              testStatus.textContent = '⏳ Initialisation OneSignal en cours, patientez 2 secondes puis appuyez à nouveau.';
+            }
+          } catch (err) {
+            testStatus.textContent = 'Erreur : ' + err.message;
+          }
+        });
 
-        document.getElementById('btnTestPushNow').addEventListener('click', async () => {
-          testStatus.textContent = 'Envoi en cours...';
-          await triggerSystemNotification(sampleNotif);
-          testStatus.textContent = 'Notification envoyée (vérifiez la barre d’état).';
+        document.getElementById('btnDownloadCameraBadge').addEventListener('click', () => {
+          const dataUrl = getCameraBadgeDataUrl();
+          const a = document.createElement('a');
+          a.href = dataUrl;
+          a.download = 'badge-camera.png';
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          testStatus.textContent = '📥 Fichier badge-camera.png téléchargé. Déposez-le sur votre dépôt GitHub.';
         });
 
         document.getElementById('btnTestPushDelay').addEventListener('click', () => {
-          testStatus.textContent = 'Déclenchement dans 5 secondes... Verrouillez votre écran ou quittez l’appli.';
+          testStatus.textContent = '⏱️ Déclenchement local dans 5s... Verrouillez votre écran.';
           setTimeout(async () => {
-            sampleNotif.ID = 'test-' + Date.now();
-            await triggerSystemNotification(sampleNotif);
+            await triggerSystemNotification({
+              ID: 'test-' + Date.now(),
+              Titre: 'Test Alerte Photo Club Image 2000',
+              Message: 'Vérification de l’icône appareil photo dans la barre d’état.',
+              Lien: 'https://sites.google.com/view/image-2000/accueil'
+            });
           }, 5000);
         });
       }
@@ -1383,8 +1433,6 @@
             }
 
             alertBanner.classList.add('visible');
-
-            // Déclenche l'alerte système locale si autorisée par l'utilisateur
             triggerSystemNotification(data);
           }
         } catch (err) {}
@@ -1404,7 +1452,11 @@
       btnAlertDismiss.addEventListener('click', markCurrentNotifAsRead);
 
       btnNotifCamera.addEventListener('click', async () => {
-        if ('Notification' in window && Notification.permission === 'default') {
+        if (oneSignalInstance) {
+          try {
+            await oneSignalInstance.Notifications.requestPermission();
+          } catch (e) {}
+        } else if ('Notification' in window && Notification.permission === 'default') {
           try {
             const perm = await Notification.requestPermission();
             if (perm === 'granted' && latestNotifData) {
