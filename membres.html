@@ -962,7 +962,7 @@
   </div>
 
   <script>
-    const AUTH_API_URL = 'https://script.google.com/macros/s/AKfycbw5pRnmLlUEHHwjMfIrM-t11OjVvUAi4hXHge-uIG47ZJ88TbxFCVglABOoQz8ipctE6g/exec';
+    const ANNUAIRE_API_URL = 'https://script.google.com/macros/s/AKfycbw5pRnmLlUEHHwjMfIrM-t11OjVvUAi4hXHge-uIG47ZJ88TbxFCVglABOoQz8ipctE6g/exec';
     const AUTH_KEY = 'i2k_portail_auth_v1';
     const THEME_KEY = 'i2k_portail_theme_v1';
 
@@ -1042,24 +1042,51 @@
     var SVG_ADD_CONTACT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>';
 
     document.addEventListener('DOMContentLoaded', function() {
-      loadAnnuaireData();
+      loadAnnuaireJsonp();
       document.getElementById('searchInput').addEventListener('input', renderGrid);
     });
 
-    async function loadAnnuaireData() {
-      try {
-        var response = await fetch(AUTH_API_URL + '?mode=annuaire', { cache: 'no-store' });
-        if (!response.ok) {
-          throw new Error('Erreur HTTP ' + response.status);
-        }
-        var res = await response.json();
-        if (!res || !Array.isArray(res.membres)) {
-          throw new Error('Réponse invalide du serveur annuaire.');
-        }
-        onDataLoaded(res);
-      } catch (err) {
-        onDataError(err);
+    // Chargement JSONP (contournement CORS identique à verifPortail)
+    function loadAnnuaireJsonp() {
+      var callbackName = 'i2kAnnuaireCb_' + Date.now();
+      var script = document.createElement('script');
+      var done = false;
+
+      var timer = setTimeout(function() {
+        if (done) return;
+        done = true;
+        cleanup();
+        onDataError(new Error("Délai d'attente dépassé. Vérifiez que doget.gs est bien redéployé en 'Nouvelle version'."));
+      }, 12000);
+
+      function cleanup() {
+        clearTimeout(timer);
+        if (script.parentNode) script.parentNode.removeChild(script);
+        try { delete window[callbackName]; } catch (e) { window[callbackName] = undefined; }
       }
+
+      window[callbackName] = function(res) {
+        if (done) return;
+        done = true;
+        cleanup();
+        if (res && res.erreur) {
+          onDataError(new Error(res.erreur));
+        } else if (res && Array.isArray(res.membres)) {
+          onDataLoaded(res);
+        } else {
+          onDataError(new Error('Format de données annuaire non reconnu.'));
+        }
+      };
+
+      script.onerror = function() {
+        if (done) return;
+        done = true;
+        cleanup();
+        onDataError(new Error("Impossible de charger l'annuaire. Vérifiez le déploiement de doget.gs."));
+      };
+
+      script.src = ANNUAIRE_API_URL + '?page=annuaireJson&callback=' + encodeURIComponent(callbackName);
+      document.body.appendChild(script);
     }
 
     function onDataLoaded(res) {
