@@ -1180,4 +1180,116 @@
                 SVG_SMS +
               '</a>' +
               '<button type="button" class="action-btn btn-copy" title="Copier le numéro de téléphone" onclick="copyContactValue(this, \'telephone\')">' +
-                SVG
+                SVG_COPY +
+              '</button>' +
+            '</div>' +
+          '</div>';
+      }
+
+      if (m.email || m.telephone) {
+        rowsHtml +=
+          '<button type="button" class="vcard-btn" onclick="downloadVCard()">' +
+            SVG_ADD_CONTACT +
+            '<span>Ajouter aux contacts (téléphone / mail)</span>' +
+          '</button>';
+      } else {
+        rowsHtml =
+          '<div class="empty-contact-notice">' +
+            'Aucune adresse e-mail ni numéro de téléphone renseigné pour ce membre.' +
+          '</div>';
+      }
+
+      bodyEl.innerHTML = rowsHtml;
+      document.getElementById('memberModal').classList.add('open');
+    }
+
+    function copyContactValue(btn, field) {
+      if (!activeModalMember || !activeModalMember[field]) return;
+      var valeur = activeModalMember[field];
+
+      function confirmerCopie() {
+        var titreOriginal = btn.getAttribute('title');
+        btn.classList.add('copied');
+        btn.setAttribute('title', 'Copié !');
+        btn.innerHTML = SVG_CHECK;
+        setTimeout(function() {
+          btn.classList.remove('copied');
+          btn.setAttribute('title', titreOriginal);
+          btn.innerHTML = SVG_COPY;
+        }, 1800);
+      }
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(valeur).then(confirmerCopie).catch(function() {
+          fallbackCopyText(valeur, confirmerCopie);
+        });
+      } else {
+        fallbackCopyText(valeur, confirmerCopie);
+      }
+    }
+
+    function fallbackCopyText(text, callback) {
+      var tempInput = document.createElement('textarea');
+      tempInput.value = text;
+      tempInput.style.position = 'fixed';
+      tempInput.style.opacity = '0';
+      document.body.appendChild(tempInput);
+      tempInput.focus();
+      tempInput.select();
+      try {
+        document.execCommand('copy');
+        if (callback) callback();
+      } catch (e) {}
+      document.body.removeChild(tempInput);
+    }
+
+    function downloadVCard() {
+      var m = activeModalMember;
+      if (!m) return;
+
+      var lines = [
+        'BEGIN:VCARD',
+        'VERSION:3.0',
+        'N:' + m.nom + ';' + m.prenom + ';;;',
+        'FN:' + m.prenom + ' ' + m.nom,
+        'ORG:Photo Club Image 2000'
+      ];
+
+      if (m.telephone) {
+        lines.push('TEL;TYPE=CELL,VOICE:' + m.telephone.replace(/[^+\d]/g, ''));
+      }
+      if (m.email) {
+        lines.push('EMAIL;TYPE=INTERNET:' + m.email);
+      }
+
+      lines.push('END:VCARD');
+
+      var vcardBlob = new Blob([lines.join('\r\n')], { type: 'text/vcard;charset=utf-8' });
+      var url = URL.createObjectURL(vcardBlob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = (m.prenom + '_' + m.nom).replace(/\s+/g, '_') + '.vcf';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function closeModal() {
+      document.getElementById('memberModal').classList.remove('open');
+    }
+
+    function closeModalOnBg(event) {
+      if (event.target.id === 'memberModal') {
+        closeModal();
+      }
+    }
+
+    function escapeHtml(text) {
+      var div = document.createElement('div');
+      div.appendChild(document.createTextNode(text || ''));
+      return div.innerHTML;
+    }
+  </script>
+</body>
+</html>
