@@ -1,1 +1,1183 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#0055a5">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Portail I2K">
+  <title>Annuaire des Membres — Photo Club Image 2000</title>
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+  <link rel="apple-touch-icon" href="./icon-192.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-page: #0b0d12;
+      --bg-card: #12141a;
+      --bg-bar: #090b0f;
+      --bg-box: rgba(255, 255, 255, 0.05);
+      --bg-box-hover: rgba(255, 255, 255, 0.09);
+      --bg-field: #0e1015;
+      --accent: #f59e0b;
+      --accent-contrast: #111827;
+      --accent-soft: rgba(245, 158, 11, 0.18);
+      --sharp: #10b981;
+      --sharp-soft: rgba(16, 185, 129, 0.22);
+      --text-main: #f3f4f6;
+      --text-muted: #9ca3af;
+      --border: rgba(255, 255, 255, 0.12);
+      --club-blue: #0055a5;
+      --male-accent: #3b82f6;
+      --male-bg: rgba(59, 130, 246, 0.18);
+      --female-accent: #ec4899;
+      --female-bg: rgba(236, 72, 153, 0.18);
+      --unlock-bg: rgba(22, 163, 74, 0.22);
+      --unlock-color: #22c55e;
+      --lock-bg: rgba(148, 163, 184, 0.16);
+      --lock-color: #94a3b8;
+    }
 
+    body.theme-highkey {
+      --bg-page: #f1f5f9;
+      --bg-card: #f8fafc;
+      --bg-bar: #ffffff;
+      --bg-box: #ffffff;
+      --bg-box-hover: #f1f5f9;
+      --bg-field: #f1f5f9;
+      --accent: #0055a5;
+      --accent-contrast: #ffffff;
+      --accent-soft: rgba(0, 85, 165, 0.12);
+      --sharp: #059669;
+      --sharp-soft: rgba(5, 150, 105, 0.12);
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --border: rgba(15, 23, 42, 0.14);
+      --club-blue: #0055a5;
+      --male-accent: #0055a5;
+      --male-bg: #dbeafe;
+      --female-accent: #ec4899;
+      --female-bg: #fce7f3;
+      --unlock-bg: #dcfce7;
+      --unlock-color: #16a34a;
+      --lock-bg: #e2e8f0;
+      --lock-color: #64748b;
+    }
+
+    body.theme-night {
+      --bg-page: #040000;
+      --bg-card: #0a0202;
+      --bg-bar: #160303;
+      --bg-box: rgba(220, 38, 38, 0.08);
+      --bg-box-hover: rgba(220, 38, 38, 0.14);
+      --bg-field: #070101;
+      --accent: #ef4444;
+      --accent-contrast: #1a0303;
+      --accent-soft: rgba(239, 68, 68, 0.22);
+      --sharp: #f87171;
+      --sharp-soft: rgba(239, 68, 68, 0.25);
+      --text-main: #fca5a5;
+      --text-muted: #b91c1c;
+      --border: rgba(239, 68, 68, 0.28);
+      --club-blue: #ef4444;
+      --male-accent: #ef4444;
+      --male-bg: rgba(239, 68, 68, 0.18);
+      --female-accent: #f87171;
+      --female-bg: rgba(248, 113, 113, 0.16);
+      --unlock-bg: rgba(239, 68, 68, 0.25);
+      --unlock-color: #fca5a5;
+      --lock-bg: rgba(185, 28, 28, 0.18);
+      --lock-color: #991b1b;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100dvh;
+      overflow-x: hidden;
+      background: var(--bg-page);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    button, a, select, input {
+      touch-action: manipulation;
+    }
+
+    input, select {
+      font-size: 16px;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 720px;
+      min-height: 100dvh;
+      margin: 0 auto;
+      background: var(--bg-card);
+      display: flex;
+      flex-direction: column;
+      transition: background 0.2s ease, border-color 0.2s ease;
+    }
+
+    @media (min-width: 721px) {
+      body {
+        padding: 14px;
+      }
+      .app-shell {
+        min-height: calc(100dvh - 28px);
+        border: 1px solid var(--border);
+        border-radius: 18px;
+        overflow: hidden;
+        box-shadow: 0 12px 35px rgba(0, 0, 0, 0.45);
+      }
+    }
+
+    /* En-tête identique au portail */
+    .top-bar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: var(--bg-bar);
+      border-bottom: 1px solid var(--border);
+      padding: calc(10px + env(safe-area-inset-top)) 14px 10px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      transition: background 0.2s ease, border-color 0.2s ease;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-badge {
+      background: #0055a5;
+      color: #ffffff;
+      font-family: 'Oswald', sans-serif;
+      font-weight: 700;
+      font-size: 14px;
+      letter-spacing: 0.5px;
+      padding: 5px 9px;
+      border-radius: 8px;
+      flex-shrink: 0;
+    }
+
+    body.theme-night .brand-badge {
+      background: #7f1d1d;
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.4);
+    }
+
+    .brand-titles {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .brand-title {
+      font-family: 'Oswald', sans-serif;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+      line-height: 1.15;
+      text-transform: uppercase;
+      color: var(--text-main);
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .theme-switch {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--bg-field);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 4px;
+    }
+
+    .theme-btn {
+      background: transparent;
+      color: var(--text-muted);
+      border: none;
+      border-radius: 8px;
+      min-height: 38px;
+      padding: 0 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s ease, color 0.2s ease;
+      white-space: nowrap;
+    }
+
+    .theme-btn.active {
+      background: var(--accent);
+      color: var(--accent-contrast);
+    }
+
+    .main-content {
+      flex: 1;
+      padding: 14px 14px 24px 14px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Bouton Retour au portail */
+    .subview-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .btn-back {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--bg-box);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 13px;
+      min-height: 40px;
+      font-size: 13px;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      transition: transform 0.15s ease, background 0.2s ease, border-color 0.2s ease;
+    }
+
+    .btn-back:hover {
+      background: var(--bg-box-hover);
+      border-color: var(--accent);
+    }
+
+    .btn-back:active {
+      transform: scale(0.97);
+    }
+
+    /* Conteneur Annuaire conforme à MembresVisu.html */
+    .directory-container {
+      width: 100%;
+      padding: 16px;
+      background-color: var(--bg-box);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      border-left: 6px solid var(--club-blue);
+      font-family: 'Oswald', sans-serif;
+    }
+
+    .directory-container * {
+      font-family: 'Oswald', sans-serif;
+    }
+
+    .header-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding-bottom: 12px;
+      margin-bottom: 14px;
+      border-bottom: 2px solid var(--border);
+    }
+
+    .header-title-group {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .club-badge {
+      font-size: 0.78rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 1.2px;
+      color: var(--accent);
+    }
+
+    body.theme-highkey .club-badge {
+      color: #0055a5;
+    }
+
+    .page-title {
+      margin: 0;
+      font-size: 1.65rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--text-main);
+      line-height: 1.1;
+    }
+
+    /* Barre de recherche & filtres */
+    .controls-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 16px;
+      align-items: center;
+    }
+
+    .search-input {
+      flex: 1;
+      min-width: 200px;
+      padding: 9px 14px;
+      font-size: 1rem;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      outline: none;
+      color: var(--text-main);
+      background-color: var(--bg-field);
+      transition: border-color 0.2s, background-color 0.2s;
+    }
+
+    .search-input::placeholder {
+      color: var(--text-muted);
+    }
+
+    .search-input:focus {
+      border-color: var(--accent);
+    }
+
+    .filter-group {
+      display: flex;
+      gap: 6px;
+    }
+
+    .filter-btn {
+      padding: 8px 14px;
+      border: 1px solid var(--border);
+      background-color: var(--bg-field);
+      color: var(--text-muted);
+      border-radius: 8px;
+      font-size: 0.92rem;
+      font-weight: 500;
+      cursor: pointer;
+      text-transform: uppercase;
+      transition: all 0.2s;
+    }
+
+    .filter-btn:hover {
+      border-color: var(--accent);
+      color: var(--text-main);
+    }
+
+    .filter-btn.active {
+      background-color: var(--club-blue);
+      border-color: var(--club-blue);
+      color: #ffffff;
+    }
+
+    body.theme-night .filter-btn.active {
+      background-color: #7f1d1d;
+      border-color: #ef4444;
+      color: #fca5a5;
+    }
+
+    .counter-pill {
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      background-color: var(--bg-field);
+      border: 1px solid var(--border);
+      padding: 7px 12px;
+      border-radius: 8px;
+    }
+
+    /* Grille responsive de carrés */
+    .members-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+      gap: 12px;
+    }
+
+    .member-card {
+      aspect-ratio: 1 / 1;
+      background-color: var(--bg-field);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      position: relative;
+      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease, background-color 0.18s ease;
+    }
+
+    body.theme-highkey .member-card {
+      background-color: #f8fafc;
+    }
+
+    .member-card.is-locked {
+      cursor: default;
+    }
+
+    .member-card.is-unlocked {
+      cursor: pointer;
+    }
+
+    .member-card.is-unlocked:hover {
+      transform: translateY(-3px);
+      border-color: var(--accent);
+      box-shadow: 0 6px 16px rgba(0, 85, 165, 0.18);
+      background-color: var(--bg-box-hover);
+    }
+
+    .member-card.genre-M {
+      border-top: 4px solid var(--male-accent);
+    }
+
+    .member-card.genre-F {
+      border-top: 4px solid var(--female-accent);
+    }
+
+    /* Badge cadenas / ouvert en haut à droite du carré */
+    .lock-badge {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .lock-badge.unlocked {
+      background-color: var(--unlock-bg);
+      color: var(--unlock-color);
+    }
+
+    .lock-badge.locked {
+      background-color: var(--lock-bg);
+      color: var(--lock-color);
+    }
+
+    .lock-badge svg {
+      width: 12px;
+      height: 12px;
+    }
+
+    /* Avatar Homme Bleu / Femme Rose */
+    .avatar-circle {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 10px;
+    }
+
+    .genre-M .avatar-circle {
+      background-color: var(--male-bg);
+      color: var(--male-accent);
+    }
+
+    .genre-F .avatar-circle {
+      background-color: var(--female-bg);
+      color: var(--female-accent);
+    }
+
+    .avatar-circle svg {
+      width: 34px;
+      height: 34px;
+    }
+
+    .member-firstname {
+      font-size: 1.05rem;
+      font-weight: 500;
+      color: var(--text-main);
+      line-height: 1.15;
+      word-break: break-word;
+    }
+
+    .member-lastname {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--text-main);
+      text-transform: uppercase;
+      line-height: 1.15;
+      margin-top: 2px;
+      word-break: break-word;
+    }
+
+    /* Écran de chargement / vide */
+    .state-box {
+      text-align: center;
+      padding: 40px 20px;
+      background-color: var(--bg-field);
+      border-radius: 12px;
+      border: 1px dashed var(--border);
+    }
+
+    .state-title {
+      font-size: 1.4rem;
+      font-weight: 700;
+      color: var(--text-main);
+      margin: 0 0 6px 0;
+      text-transform: uppercase;
+    }
+
+    .state-desc {
+      font-size: 1rem;
+      font-weight: 300;
+      color: var(--text-muted);
+      margin: 0;
+    }
+
+    /* Modale Fiche Membre (uniquement si partage autorisé) */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background-color: rgba(0, 0, 0, 0.72);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 9999;
+    }
+
+    .modal-overlay.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 420px;
+      background-color: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      border-left: 6px solid var(--club-blue);
+      padding: 20px;
+      position: relative;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+      animation: popIn 0.18s ease-out;
+      font-family: 'Oswald', sans-serif;
+    }
+
+    .modal-card * {
+      font-family: 'Oswald', sans-serif;
+    }
+
+    @keyframes popIn {
+      from { transform: scale(0.94); opacity: 0; }
+      to   { transform: scale(1); opacity: 1; }
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      width: 32px;
+      height: 32px;
+      border: 1px solid var(--border);
+      background-color: var(--bg-field);
+      color: var(--text-main);
+      border-radius: 8px;
+      font-size: 1.2rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-close:hover {
+      border-color: var(--accent);
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 16px;
+    }
+
+    .modal-avatar {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .modal-avatar.genre-M {
+      background-color: var(--male-bg);
+      color: var(--male-accent);
+    }
+
+    .modal-avatar.genre-F {
+      background-color: var(--female-bg);
+      color: var(--female-accent);
+    }
+
+    .modal-avatar svg {
+      width: 36px;
+      height: 36px;
+    }
+
+    .modal-identity {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .modal-club {
+      font-size: 0.75rem;
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      font-weight: 600;
+    }
+
+    body.theme-highkey .modal-club {
+      color: #0055a5;
+    }
+
+    .modal-name {
+      margin: 0;
+      font-size: 1.45rem;
+      font-weight: 700;
+      color: var(--text-main);
+      line-height: 1.15;
+    }
+
+    .modal-gender-label {
+      font-size: 0.88rem;
+      font-weight: 400;
+      color: var(--text-muted);
+    }
+
+    .contact-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background-color: var(--bg-field);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+
+    .contact-info {
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .contact-label {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      letter-spacing: 0.6px;
+    }
+
+    .contact-value {
+      font-size: 1.05rem;
+      font-weight: 500;
+      color: var(--text-main);
+      word-break: break-all;
+    }
+
+    .action-icons {
+      display: flex;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .action-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      border: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+      color: #ffffff;
+      transition: transform 0.15s, opacity 0.15s, background-color 0.2s;
+    }
+
+    .action-btn:hover {
+      transform: scale(1.06);
+      opacity: 0.92;
+    }
+
+    .action-btn svg {
+      width: 19px;
+      height: 19px;
+    }
+
+    .btn-mail {
+      background-color: #0055a5;
+    }
+
+    .btn-call {
+      background-color: #16a34a;
+    }
+
+    .btn-sms {
+      background-color: #0284c7;
+    }
+
+    .btn-copy {
+      background-color: #475569;
+    }
+
+    .btn-copy.copied {
+      background-color: #16a34a;
+    }
+
+    /* Bouton Ajouter aux contacts (vCard) */
+    .vcard-btn {
+      width: 100%;
+      margin-top: 6px;
+      padding: 11px 16px;
+      background-color: var(--club-blue);
+      color: #ffffff;
+      border: none;
+      border-radius: 10px;
+      font-size: 1rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: opacity 0.2s, transform 0.15s;
+    }
+
+    .vcard-btn:hover {
+      opacity: 0.92;
+      transform: translateY(-1px);
+    }
+
+    .vcard-btn svg {
+      width: 20px;
+      height: 20px;
+    }
+
+    .empty-contact-notice {
+      background-color: var(--bg-field);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--club-blue);
+      padding: 14px;
+      border-radius: 8px;
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      text-align: center;
+    }
+
+    /* Légende de l'annuaire */
+    .dir-footer-note {
+      margin-top: 16px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .legend {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .legend-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+    }
+
+    .portal-footer {
+      margin-top: auto;
+      padding: 14px;
+      border-top: 1px solid var(--border);
+      background: var(--bg-bar);
+      text-align: center;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    @media (max-width: 640px) {
+      .theme-switch {
+        width: 100%;
+      }
+
+      .theme-btn {
+        flex: 1;
+        min-height: 42px;
+        text-align: center;
+      }
+
+      .directory-container {
+        padding: 12px;
+      }
+
+      .members-grid {
+        grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+        gap: 10px;
+      }
+
+      .page-title {
+        font-size: 1.4rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Barre supérieure identique au portail -->
+    <header class="top-bar">
+      <div class="brand">
+        <span class="brand-badge">I2K</span>
+        <div class="brand-titles">
+          <span class="brand-title">Portail Photo Club</span>
+          <span class="brand-sub">Annuaire des Membres • Image 2000</span>
+        </div>
+      </div>
+
+      <div class="theme-switch" role="group" aria-label="Choix du thème">
+        <button type="button" class="theme-btn" data-theme="highkey">☀️ Clair</button>
+        <button type="button" class="theme-btn" data-theme="dark">🌑 Sombre</button>
+        <button type="button" class="theme-btn" data-theme="night">🔴 Nuit</button>
+      </div>
+    </header>
+
+    <main class="main-content">
+      <!-- Bouton Retour au portail -->
+      <div class="subview-header">
+        <a href="./index.html" class="btn-back" aria-label="Retour au portail principal">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M19 12H5"/>
+            <path d="M12 19l-7-7 7-7"/>
+          </svg>
+          Retour au portail
+        </a>
+      </div>
+
+      <!-- Bloc Annuaire des membres (reflet de MembresVisu.html) -->
+      <div class="directory-container">
+        <div class="header-bar">
+          <div class="header-title-group">
+            <span class="club-badge">Photo Club Image 2000</span>
+            <h1 class="page-title">Annuaire des Membres</h1>
+          </div>
+        </div>
+
+        <!-- Zone de contrôles -->
+        <div id="controlsBar" class="controls-bar" style="display:none;">
+          <input type="text" id="searchInput" class="search-input" placeholder="Rechercher un prénom ou un nom...">
+          <div class="filter-group">
+            <button type="button" class="filter-btn active" data-filter="ALL" onclick="setFilter('ALL', this)">Tous</button>
+            <button type="button" class="filter-btn" data-filter="F" onclick="setFilter('F', this)">Femmes</button>
+            <button type="button" class="filter-btn" data-filter="M" onclick="setFilter('M', this)">Hommes</button>
+          </div>
+          <div id="counterPill" class="counter-pill">0 membre</div>
+        </div>
+
+        <!-- Zone de contenu dynamique -->
+        <div id="contentArea">
+          <div class="state-box">
+            <p class="state-title">Chargement de l'annuaire...</p>
+            <p class="state-desc">Récupération de la liste des adhérents du Photo Club Image 2000.</p>
+          </div>
+        </div>
+
+        <div id="footerNote" class="dir-footer-note" style="display:none;">
+          <div class="legend">
+            <span class="legend-item"><span class="legend-dot" style="background:var(--male-accent);"></span> Homme</span>
+            <span class="legend-item"><span class="legend-dot" style="background:var(--female-accent);"></span> Femme</span>
+            <span class="legend-item"><span class="legend-dot" style="background:var(--unlock-color);"></span> Contact partagé</span>
+          </div>
+          <span>Cliquez sur un membre ayant partagé ses contacts pour ouvrir sa fiche</span>
+        </div>
+      </div>
+    </main>
+
+    <footer class="portal-footer">
+      <span>Photo Club Image 2000 • Portail Mobile PWA</span>
+    </footer>
+  </div>
+
+  <!-- Modale Fiche Contact -->
+  <div id="memberModal" class="modal-overlay" onclick="closeModalOnBg(event)">
+    <div class="modal-card">
+      <button type="button" class="modal-close" onclick="closeModal()" aria-label="Fermer">&times;</button>
+      <div class="modal-header">
+        <div id="modalAvatar" class="modal-avatar"></div>
+        <div class="modal-identity">
+          <span class="modal-club">Photo Club Image 2000</span>
+          <h2 id="modalName" class="modal-name"></h2>
+          <span id="modalGender" class="modal-gender-label"></span>
+        </div>
+      </div>
+      <div id="modalBody"></div>
+    </div>
+  </div>
+
+  <script>
+    const AUTH_API_URL = 'https://script.google.com/macros/s/AKfycbw5pRnmLlUEHHwjMfIrM-t11OjVvUAi4hXHge-uIG47ZJ88TbxFCVglABOoQz8ipctE6g/exec';
+    const AUTH_KEY = 'i2k_portail_auth_v1';
+    const THEME_KEY = 'i2k_portail_theme_v1';
+
+    // Vérification de la session adhérent du portail
+    (function checkPortalAuth() {
+      let savedAuth = null;
+      try {
+        const raw = localStorage.getItem(AUTH_KEY);
+        if (raw) savedAuth = JSON.parse(raw);
+      } catch (e) {}
+      if (!savedAuth || !savedAuth.email) {
+        window.location.replace('./index.html');
+      }
+    })();
+
+    // Gestion des 3 thèmes (Clair / Sombre / Nuit) synchronisée avec index.html
+    (function initThemes() {
+      const themeButtons = document.querySelectorAll('.theme-btn');
+      const metaThemeColor = document.querySelector('meta[name="theme-color"]');
+      const themeMeta = {
+        dark: { color: '#090b0f' },
+        highkey: { color: '#0055a5' },
+        night: { color: '#160303' }
+      };
+
+      function applyTheme(themeName) {
+        const validTheme = themeMeta[themeName] ? themeName : 'dark';
+        document.body.classList.remove('theme-highkey', 'theme-night');
+        if (validTheme === 'highkey') {
+          document.body.classList.add('theme-highkey');
+        } else if (validTheme === 'night') {
+          document.body.classList.add('theme-night');
+        }
+
+        themeButtons.forEach((btn) => {
+          btn.classList.toggle('active', btn.dataset.theme === validTheme);
+        });
+
+        if (metaThemeColor) {
+          metaThemeColor.setAttribute('content', themeMeta[validTheme].color);
+        }
+
+        try {
+          localStorage.setItem(THEME_KEY, validTheme);
+        } catch (e) {}
+      }
+
+      let savedTheme = 'dark';
+      try {
+        savedTheme = localStorage.getItem(THEME_KEY) || 'dark';
+      } catch (e) {}
+      applyTheme(savedTheme);
+
+      themeButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          applyTheme(btn.dataset.theme);
+        });
+      });
+    })();
+
+    var allMembers = [];
+    var currentFilter = 'ALL';
+    var activeModalMember = null;
+
+    // Icônes silhouettes humaines Homme / Femme
+    var SVG_MALE = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a4 4 0 1 1 0 8 4 4 0 0 1 0-8zm-5 10h10a2 2 0 0 1 2 2v5h-3v4H8v-4H5v-5a2 2 0 0 1 2-2z"/></svg>';
+    var SVG_FEMALE = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a4 4 0 1 1 0 8 4 4 0 0 1 0-8zm-3.2 10h6.4c.9 0 1.7.6 1.9 1.5l1.6 5.5H15v4H9v-4H5.3l1.6-5.5c.2-.9 1-1.5 1.9-1.5z"/></svg>';
+
+    // Icônes cadenas & actions
+    var SVG_LOCK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>';
+    var SVG_UNLOCK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/></svg>';
+    var SVG_MAIL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>';
+    var SVG_PHONE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>';
+    var SVG_SMS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>';
+    var SVG_COPY = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
+    var SVG_CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
+    var SVG_ADD_CONTACT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>';
+
+    document.addEventListener('DOMContentLoaded', function() {
+      loadAnnuaireData();
+      document.getElementById('searchInput').addEventListener('input', renderGrid);
+    });
+
+    async function loadAnnuaireData() {
+      try {
+        var response = await fetch(AUTH_API_URL + '?mode=annuaire', { cache: 'no-store' });
+        if (!response.ok) {
+          throw new Error('Erreur HTTP ' + response.status);
+        }
+        var res = await response.json();
+        if (!res || !Array.isArray(res.membres)) {
+          throw new Error('Réponse invalide du serveur annuaire.');
+        }
+        onDataLoaded(res);
+      } catch (err) {
+        onDataError(err);
+      }
+    }
+
+    function onDataLoaded(res) {
+      allMembers = res.membres || [];
+      document.getElementById('controlsBar').style.display = 'flex';
+      document.getElementById('footerNote').style.display = 'flex';
+      renderGrid();
+    }
+
+    function onDataError(err) {
+      document.getElementById('contentArea').innerHTML =
+        '<div class="state-box">' +
+          '<h2 class="state-title">Erreur de chargement</h2>' +
+          '<p class="state-desc">' + escapeHtml(err.message || String(err)) + '</p>' +
+        '</div>';
+    }
+
+    function setFilter(filter, btn) {
+      currentFilter = filter;
+      var buttons = document.querySelectorAll('.filter-btn');
+      buttons.forEach(function(b) { b.classList.remove('active'); });
+      btn.classList.add('active');
+      renderGrid();
+    }
+
+    function renderGrid() {
+      var query = (document.getElementById('searchInput').value || '').trim().toLowerCase();
+      var filtered = allMembers.filter(function(m) {
+        var matchGenre = (currentFilter === 'ALL' || m.genre === currentFilter);
+        var fullName = (m.prenom + ' ' + m.nom).toLowerCase();
+        var matchQuery = (!query || fullName.indexOf(query) !== -1);
+        return matchGenre && matchQuery;
+      });
+
+      var counter = document.getElementById('counterPill');
+      counter.textContent = filtered.length + (filtered.length > 1 ? ' membres' : ' membre');
+
+      var contentArea = document.getElementById('contentArea');
+      if (filtered.length === 0) {
+        contentArea.innerHTML =
+          '<div class="state-box">' +
+            '<h2 class="state-title">Aucun membre trouvé</h2>' +
+            '<p class="state-desc">Essayez de modifier votre recherche ou votre filtre.</p>' +
+          '</div>';
+        return;
+      }
+
+      var html = '<div class="members-grid">';
+      filtered.forEach(function(m, idx) {
+        var avatarSvg = (m.genre === 'F') ? SVG_FEMALE : SVG_MALE;
+        var badgeClass = m.debloque ? 'unlocked' : 'locked';
+        var badgeSvg = m.debloque ? SVG_UNLOCK : SVG_LOCK;
+        var badgeTitle = m.debloque ? 'Coordonnées partagées' : 'Coordonnées non partagées';
+        var stateClass = m.debloque ? 'is-unlocked' : 'is-locked';
+        var clickAttr = m.debloque ? ' onclick="openMemberModal(' + idx + ')"' : '';
+
+        html +=
+          '<div class="member-card genre-' + m.genre + ' ' + stateClass + '"' + clickAttr + '>' +
+            '<span class="lock-badge ' + badgeClass + '" title="' + badgeTitle + '">' + badgeSvg + '</span>' +
+            '<div class="avatar-circle">' + avatarSvg + '</div>' +
+            '<div class="member-firstname">' + escapeHtml(m.prenom) + '</div>' +
+            '<div class="member-lastname">' + escapeHtml(m.nom) + '</div>' +
+          '</div>';
+      });
+      html += '</div>';
+
+      contentArea.innerHTML = html;
+      window._currentFilteredMembers = filtered;
+    }
+
+    function openMemberModal(idx) {
+      var m = window._currentFilteredMembers[idx];
+      if (!m || !m.debloque) return;
+
+      activeModalMember = m;
+
+      var avatarEl = document.getElementById('modalAvatar');
+      avatarEl.className = 'modal-avatar genre-' + m.genre;
+      avatarEl.innerHTML = (m.genre === 'F') ? SVG_FEMALE : SVG_MALE;
+
+      document.getElementById('modalName').textContent = m.prenom + ' ' + m.nom;
+      document.getElementById('modalGender').textContent = (m.genre === 'F') ? 'Membre féminin' : 'Membre masculin';
+
+      var bodyEl = document.getElementById('modalBody');
+      var rowsHtml = '';
+
+      if (m.email) {
+        rowsHtml +=
+          '<div class="contact-row">' +
+            '<div class="contact-info">' +
+              '<span class="contact-label">Adresse e-mail</span>' +
+              '<span class="contact-value">' + escapeHtml(m.email) + '</span>' +
+            '</div>' +
+            '<div class="action-icons">' +
+              '<a href="mailto:' + encodeURIComponent(m.email) + '" class="action-btn btn-mail" title="Envoyer un e-mail">' +
+                SVG_MAIL +
+              '</a>' +
+              '<button type="button" class="action-btn btn-copy" title="Copier l\'adresse e-mail" onclick="copyContactValue(this, \'email\')">' +
+                SVG_COPY +
+              '</button>' +
+            '</div>' +
+          '</div>';
+      }
+
+      if (m.telephone) {
+        var telClean = m.telephone.replace(/[^+\d]/g, '');
+        rowsHtml +=
+          '<div class="contact-row">' +
+            '<div class="contact-info">' +
+              '<span class="contact-label">Téléphone</span>' +
+              '<span class="contact-value">' + escapeHtml(m.telephone) + '</span>' +
+            '</div>' +
+            '<div class="action-icons">' +
+              '<a href="tel:' + telClean + '" class="action-btn btn-call" title="Appeler">' +
+                SVG_PHONE +
+              '</a>' +
+              '<a href="sms:' + telClean + '" class="action-btn btn-sms" title="Envoyer un SMS">' +
+                SVG_SMS +
+              '</a>' +
+              '<button type="button" class="action-btn btn-copy" title="Copier le numéro de téléphone" onclick="copyContactValue(this, \'telephone\')">' +
+                SVG
