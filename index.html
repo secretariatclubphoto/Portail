@@ -201,6 +201,7 @@
       background: var(--bg-field);
       border: 1px solid var(--border);
       color: var(--text-main);
+      text-decoration: none;
       cursor: pointer;
       transition: background 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
     }
@@ -920,6 +921,15 @@
       </div>
 
       <div class="top-actions">
+        <a href="./membres.html" id="btnMembersDir" class="btn-notif" aria-label="Annuaire des membres du club" title="Annuaire des membres I2K">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+            <circle cx="9" cy="7" r="4"/>
+            <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+            <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+          </svg>
+        </a>
+
         <button type="button" id="btnNotifCamera" class="btn-notif" aria-label="Actualités et notifications du club" title="Actualités & Alertes I2K">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
@@ -1246,7 +1256,8 @@
       const btnLogout = document.getElementById('btnLogout');
       const brandSubText = document.getElementById('brandSubText');
 
-      // Éléments Notifications
+      // Éléments Annuaire & Notifications
+      const btnMembersDir = document.getElementById('btnMembersDir');
       const btnNotifCamera = document.getElementById('btnNotifCamera');
       const notifDot = document.getElementById('notifDot');
       const alertBanner = document.getElementById('alertBanner');
@@ -1501,11 +1512,13 @@
         if (target === 'login') {
           viewLogin.classList.add('active');
           btnLogout.style.display = 'none';
+          btnMembersDir.classList.remove('visible');
           btnNotifCamera.classList.remove('visible');
           brandSubText.textContent = 'Image 2000 • Vitrolles';
         } else if (target === 'sites') {
           viewSites.classList.add('active');
           btnLogout.style.display = 'inline-block';
+          btnMembersDir.classList.add('visible');
           btnNotifCamera.classList.add('visible');
           if (pushHistory && window.history && window.history.pushState) {
             window.history.pushState({ view: 'sites' }, '', '#sites');
@@ -1513,6 +1526,7 @@
         } else {
           viewHome.classList.add('active');
           btnLogout.style.display = 'inline-block';
+          btnMembersDir.classList.add('visible');
           btnNotifCamera.classList.add('visible');
           if (pushHistory && window.history && window.history.pushState) {
             window.history.pushState({ view: 'home' }, '', '#home');
