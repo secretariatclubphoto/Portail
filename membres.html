@@ -40,6 +40,14 @@
       --unlock-color: #22c55e;
       --lock-bg: rgba(148, 163, 184, 0.16);
       --lock-color: #94a3b8;
+      --bureau-accent: #f59e0b;
+      --bureau-card-bg: rgba(245, 158, 11, 0.08);
+      --bureau-card-border: rgba(245, 158, 11, 0.35);
+      --bureau-pill-bg: rgba(245, 158, 11, 0.18);
+      --bureau-pill-color: #fbbf24;
+      --bureau-pill-border: rgba(245, 158, 11, 0.45);
+      --bureau-btn-active-bg: #d97706;
+      --bureau-btn-active-color: #ffffff;
     }
 
     body.theme-highkey {
@@ -66,6 +74,14 @@
       --unlock-color: #16a34a;
       --lock-bg: #e2e8f0;
       --lock-color: #64748b;
+      --bureau-accent: #f59e0b;
+      --bureau-card-bg: #fffdf7;
+      --bureau-card-border: #fde68a;
+      --bureau-pill-bg: #fef3c7;
+      --bureau-pill-color: #92400e;
+      --bureau-pill-border: #fcd34d;
+      --bureau-btn-active-bg: #d97706;
+      --bureau-btn-active-color: #ffffff;
     }
 
     body.theme-night {
@@ -92,6 +108,14 @@
       --unlock-color: #fca5a5;
       --lock-bg: rgba(185, 28, 28, 0.18);
       --lock-color: #991b1b;
+      --bureau-accent: #ef4444;
+      --bureau-card-bg: rgba(239, 68, 68, 0.14);
+      --bureau-card-border: rgba(239, 68, 68, 0.45);
+      --bureau-pill-bg: rgba(239, 68, 68, 0.22);
+      --bureau-pill-color: #fca5a5;
+      --bureau-pill-border: rgba(239, 68, 68, 0.5);
+      --bureau-btn-active-bg: #991b1b;
+      --bureau-btn-active-color: #fca5a5;
     }
 
     *, *::before, *::after {
@@ -274,7 +298,7 @@
       transform: scale(0.97);
     }
 
-    /* Conteneur Annuaire conforme à MembresVisu.html */
+    /* Conteneur Annuaire */
     .directory-container {
       width: 100%;
       padding: 16px;
@@ -345,6 +369,7 @@
 
     .filter-group {
       display: flex;
+      flex-wrap: wrap;
       gap: 6px;
     }
 
@@ -378,6 +403,12 @@
       color: #fca5a5;
     }
 
+    .filter-btn.btn-bureau-filter.active {
+      background-color: var(--bureau-btn-active-bg);
+      border-color: var(--bureau-btn-active-bg);
+      color: var(--bureau-btn-active-color);
+    }
+
     .counter-pill {
       font-size: 0.9rem;
       font-weight: 500;
@@ -400,7 +431,7 @@
       background-color: var(--bg-field);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 12px 10px;
+      padding: 10px 8px;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -412,6 +443,12 @@
 
     body.theme-highkey .member-card {
       background-color: #f8fafc;
+    }
+
+    .member-card.is-bureau,
+    body.theme-highkey .member-card.is-bureau {
+      background-color: var(--bureau-card-bg);
+      border-color: var(--bureau-card-border);
     }
 
     .member-card.is-locked {
@@ -448,6 +485,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
+      z-index: 2;
     }
 
     .lock-badge.unlocked {
@@ -467,13 +505,14 @@
 
     /* Avatar Homme Bleu / Femme Rose */
     .avatar-circle {
-      width: 56px;
-      height: 56px;
+      width: 50px;
+      height: 50px;
       border-radius: 50%;
       display: flex;
       align-items: center;
       justify-content: center;
-      margin-bottom: 10px;
+      margin-bottom: 7px;
+      flex-shrink: 0;
     }
 
     .genre-M .avatar-circle {
@@ -487,26 +526,45 @@
     }
 
     .avatar-circle svg {
-      width: 34px;
-      height: 34px;
+      width: 30px;
+      height: 30px;
     }
 
     .member-firstname {
-      font-size: 1.05rem;
+      font-size: 1.02rem;
       font-weight: 500;
       color: var(--text-main);
-      line-height: 1.15;
+      line-height: 1.12;
       word-break: break-word;
     }
 
     .member-lastname {
-      font-size: 1.1rem;
+      font-size: 1.08rem;
       font-weight: 700;
       color: var(--text-main);
       text-transform: uppercase;
-      line-height: 1.15;
+      line-height: 1.12;
       margin-top: 2px;
       word-break: break-word;
+    }
+
+    /* Badge fonction Bureau sur la tuile */
+    .role-badge {
+      margin-top: 5px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background-color: var(--bureau-pill-bg);
+      color: var(--bureau-pill-color);
+      border: 1px solid var(--bureau-pill-border);
+      font-size: 0.72rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      line-height: 1.2;
+      max-width: 100%;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     /* Écran de chargement / vide */
@@ -654,10 +712,23 @@
       line-height: 1.15;
     }
 
-    .modal-gender-label {
-      font-size: 0.88rem;
-      font-weight: 400;
-      color: var(--text-muted);
+    .modal-role-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 4px;
+    }
+
+    .modal-role-pill {
+      padding: 2px 9px;
+      border-radius: 999px;
+      background-color: var(--bureau-pill-bg);
+      color: var(--bureau-pill-color);
+      border: 1px solid var(--bureau-pill-border);
+      font-size: 0.78rem;
+      font-weight: 600;
+      text-transform: uppercase;
     }
 
     .contact-row {
@@ -800,6 +871,7 @@
 
     .legend {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       gap: 14px;
     }
@@ -863,6 +935,31 @@
         grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
         gap: 10px;
       }
+
+      .avatar-circle {
+        width: 42px;
+        height: 42px;
+        margin-bottom: 5px;
+      }
+
+      .avatar-circle svg {
+        width: 26px;
+        height: 26px;
+      }
+
+      .member-firstname {
+        font-size: 0.94rem;
+      }
+
+      .member-lastname {
+        font-size: 0.98rem;
+      }
+
+      .role-badge {
+        margin-top: 4px;
+        padding: 1px 6px;
+        font-size: 0.66rem;
+      }
     }
   </style>
 </head>
@@ -902,9 +999,10 @@
 
         <!-- Zone de contrôles -->
         <div id="controlsBar" class="controls-bar" style="display:none;">
-          <input type="text" id="searchInput" class="search-input" placeholder="Rechercher un prénom ou un nom...">
+          <input type="text" id="searchInput" class="search-input" placeholder="Rechercher un nom, prénom ou fonction...">
           <div class="filter-group">
             <button type="button" class="filter-btn active" data-filter="ALL" onclick="setFilter('ALL', this)">Tous</button>
+            <button type="button" class="filter-btn btn-bureau-filter" data-filter="BUREAU" onclick="setFilter('BUREAU', this)">Bureau</button>
             <button type="button" class="filter-btn" data-filter="F" onclick="setFilter('F', this)">Femmes</button>
             <button type="button" class="filter-btn" data-filter="M" onclick="setFilter('M', this)">Hommes</button>
           </div>
@@ -921,6 +1019,7 @@
 
         <div id="footerNote" class="dir-footer-note" style="display:none;">
           <div class="legend">
+            <span class="legend-item"><span class="legend-dot" style="background:var(--bureau-accent);"></span> Bureau</span>
             <span class="legend-item"><span class="legend-dot" style="background:var(--male-accent);"></span> Homme</span>
             <span class="legend-item"><span class="legend-dot" style="background:var(--female-accent);"></span> Femme</span>
             <span class="legend-item"><span class="legend-dot" style="background:var(--unlock-color);"></span> Contact partagé</span>
@@ -944,7 +1043,7 @@
         <div class="modal-identity">
           <span class="modal-club">Photo Club Image 2000</span>
           <h2 id="modalName" class="modal-name"></h2>
-          <span id="modalGender" class="modal-gender-label"></span>
+          <div id="modalRole" class="modal-role-row" style="display:none;"></div>
         </div>
       </div>
       <div id="modalBody"></div>
@@ -1105,10 +1204,16 @@
     function renderGrid() {
       var query = (document.getElementById('searchInput').value || '').trim().toLowerCase();
       var filtered = allMembers.filter(function(m) {
-        var matchGenre = (currentFilter === 'ALL' || m.genre === currentFilter);
-        var fullName = (m.prenom + ' ' + m.nom).toLowerCase();
-        var matchQuery = (!query || fullName.indexOf(query) !== -1);
-        return matchGenre && matchQuery;
+        var matchFilter = true;
+        if (currentFilter === 'BUREAU') {
+          matchFilter = Boolean(m.estBureau);
+        } else if (currentFilter !== 'ALL') {
+          matchFilter = (m.genre === currentFilter);
+        }
+
+        var searchable = (m.prenom + ' ' + m.nom + ' ' + (m.titre || '')).toLowerCase();
+        var matchQuery = (!query || searchable.indexOf(query) !== -1);
+        return matchFilter && matchQuery;
       });
 
       var counter = document.getElementById('counterPill');
@@ -1131,14 +1236,19 @@
         var badgeSvg = m.debloque ? SVG_UNLOCK : SVG_LOCK;
         var badgeTitle = m.debloque ? 'Coordonnées partagées' : 'Coordonnées non partagées';
         var stateClass = m.debloque ? 'is-unlocked' : 'is-locked';
+        var bureauClass = m.estBureau ? ' is-bureau' : '';
+        var roleHtml = (m.estBureau && m.titre)
+          ? '<span class="role-badge" title="' + escapeHtml(m.titre) + '">' + escapeHtml(m.titre) + '</span>'
+          : '';
         var clickAttr = m.debloque ? ' onclick="openMemberModal(' + idx + ')"' : '';
 
         html +=
-          '<div class="member-card genre-' + m.genre + ' ' + stateClass + '"' + clickAttr + '>' +
+          '<div class="member-card genre-' + m.genre + ' ' + stateClass + bureauClass + '"' + clickAttr + '>' +
             '<span class="lock-badge ' + badgeClass + '" title="' + badgeTitle + '">' + badgeSvg + '</span>' +
             '<div class="avatar-circle">' + avatarSvg + '</div>' +
             '<div class="member-firstname">' + escapeHtml(m.prenom) + '</div>' +
             '<div class="member-lastname">' + escapeHtml(m.nom) + '</div>' +
+            roleHtml +
           '</div>';
       });
       html += '</div>';
@@ -1158,7 +1268,15 @@
       avatarEl.innerHTML = (m.genre === 'F') ? SVG_FEMALE : SVG_MALE;
 
       document.getElementById('modalName').textContent = m.prenom + ' ' + m.nom;
-      document.getElementById('modalGender').textContent = (m.genre === 'F') ? 'Membre féminin' : 'Membre masculin';
+
+      var modalRoleEl = document.getElementById('modalRole');
+      if (m.estBureau && m.titre) {
+        modalRoleEl.innerHTML = '<span class="modal-role-pill">' + escapeHtml(m.titre) + '</span>';
+        modalRoleEl.style.display = 'flex';
+      } else {
+        modalRoleEl.innerHTML = '';
+        modalRoleEl.style.display = 'none';
+      }
 
       var bodyEl = document.getElementById('modalBody');
       var rowsHtml = '';
@@ -1272,6 +1390,9 @@
         'ORG:Photo Club Image 2000'
       ];
 
+      if (m.estBureau && m.titre) {
+        lines.push('TITLE:' + m.titre);
+      }
       if (m.telephone) {
         lines.push('TEL;TYPE=CELL,VOICE:' + m.telephone.replace(/[^+\d]/g, ''));
       }
@@ -1309,5 +1430,4 @@
     }
   </script>
 </body>
-</html> 
-
+</html>
