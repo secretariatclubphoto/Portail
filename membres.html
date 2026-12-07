@@ -371,9 +371,13 @@
       display: flex;
       flex-wrap: wrap;
       gap: 6px;
+      align-items: center;
     }
 
     .filter-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
       padding: 8px 14px;
       border: 1px solid var(--border);
       background-color: var(--bg-field);
@@ -407,6 +411,54 @@
       background-color: var(--bureau-btn-active-bg);
       border-color: var(--bureau-btn-active-bg);
       color: var(--bureau-btn-active-color);
+    }
+
+    /* Boutons filtres icônes Homme / Femme */
+    .filter-btn-icon {
+      padding: 8px 13px;
+    }
+
+    .filter-btn-icon svg {
+      width: 20px;
+      height: 20px;
+      display: block;
+    }
+
+    .filter-btn-f {
+      color: var(--female-accent);
+    }
+
+    .filter-btn-f:hover {
+      border-color: var(--female-accent);
+      color: var(--female-accent);
+    }
+
+    .filter-btn-f.active {
+      background-color: var(--female-accent);
+      border-color: var(--female-accent);
+      color: #ffffff;
+    }
+
+    .filter-btn-m {
+      color: var(--male-accent);
+    }
+
+    .filter-btn-m:hover {
+      border-color: var(--male-accent);
+      color: var(--male-accent);
+    }
+
+    .filter-btn-m.active {
+      background-color: var(--male-accent);
+      border-color: var(--male-accent);
+      color: #ffffff;
+    }
+
+    body.theme-night .filter-btn-f.active,
+    body.theme-night .filter-btn-m.active {
+      background-color: #7f1d1d;
+      border-color: #ef4444;
+      color: #fca5a5;
     }
 
     .counter-pill {
@@ -888,6 +940,18 @@
       border-radius: 50%;
     }
 
+    .legend-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .legend-icon svg {
+      width: 15px;
+      height: 15px;
+      display: block;
+    }
+
     .portal-footer {
       margin-top: auto;
       padding: 14px;
@@ -1003,8 +1067,12 @@
           <div class="filter-group">
             <button type="button" class="filter-btn active" data-filter="ALL" onclick="setFilter('ALL', this)">Tous</button>
             <button type="button" class="filter-btn btn-bureau-filter" data-filter="BUREAU" onclick="setFilter('BUREAU', this)">Bureau</button>
-            <button type="button" class="filter-btn" data-filter="F" onclick="setFilter('F', this)">Femmes</button>
-            <button type="button" class="filter-btn" data-filter="M" onclick="setFilter('M', this)">Hommes</button>
+            <button type="button" class="filter-btn filter-btn-icon filter-btn-f" data-filter="F" onclick="setFilter('F', this)" title="Femmes" aria-label="Femmes">
+              <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a4 4 0 1 1 0 8 4 4 0 0 1 0-8zm-3.2 10h6.4c.9 0 1.7.6 1.9 1.5l1.6 5.5H15v4H9v-4H5.3l1.6-5.5c.2-.9 1-1.5 1.9-1.5z"/></svg>
+            </button>
+            <button type="button" class="filter-btn filter-btn-icon filter-btn-m" data-filter="M" onclick="setFilter('M', this)" title="Hommes" aria-label="Hommes">
+              <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a4 4 0 1 1 0 8 4 4 0 0 1 0-8zm-5 10h10a2 2 0 0 1 2 2v5h-3v4H8v-4H5v-5a2 2 0 0 1 2-2z"/></svg>
+            </button>
           </div>
           <div id="counterPill" class="counter-pill">0 membre</div>
         </div>
@@ -1020,8 +1088,8 @@
         <div id="footerNote" class="dir-footer-note" style="display:none;">
           <div class="legend">
             <span class="legend-item"><span class="legend-dot" style="background:var(--bureau-accent);"></span> Bureau</span>
-            <span class="legend-item"><span class="legend-dot" style="background:var(--male-accent);"></span> Homme</span>
-            <span class="legend-item"><span class="legend-dot" style="background:var(--female-accent);"></span> Femme</span>
+            <span class="legend-item" title="Homme" aria-label="Homme"><span class="legend-icon" style="color:var(--male-accent);"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a4 4 0 1 1 0 8 4 4 0 0 1 0-8zm-5 10h10a2 2 0 0 1 2 2v5h-3v4H8v-4H5v-5a2 2 0 0 1 2-2z"/></svg></span></span>
+            <span class="legend-item" title="Femme" aria-label="Femme"><span class="legend-icon" style="color:var(--female-accent);"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a4 4 0 1 1 0 8 4 4 0 0 1 0-8zm-3.2 10h6.4c.9 0 1.7.6 1.9 1.5l1.6 5.5H15v4H9v-4H5.3l1.6-5.5c.2-.9 1-1.5 1.9-1.5z"/></svg></span></span>
             <span class="legend-item"><span class="legend-dot" style="background:var(--unlock-color);"></span> Contact partagé</span>
           </div>
           <span>Cliquez sur un membre ayant partagé ses contacts pour ouvrir sa fiche</span>
