@@ -1434,9 +1434,42 @@
           urgenceError = res.erreur;
         } else if (res && Array.isArray(res.contacts)) {
           urgenceError = '';
-          urgenceContacts = res.contacts.filter(function(c) {
+
+          // 1. Recherche du Gardien du Complexe Sportif dans l'onglet "Numero utile"
+          var gardienContact = null;
+          for (var i = 0; i < res.contacts.length; i++) {
+            var item = res.contacts[i];
+            var structLow = String(item.structure || '').toLowerCase();
+            var labelLow = (String(item.nomComplet || '') + ' ' + String(item.titre || '')).toLowerCase();
+            var telDigits = String(item.telClean || item.tel || '').replace(/\D/g, '');
+            if ((structLow.indexOf('complexe') !== -1 && labelLow.indexOf('gardien') !== -1) || telDigits.indexOf('442104301') !== -1) {
+              gardienContact = item;
+              break;
+            }
+          }
+
+          // Fallback de sécurité si la ligne n'est pas encore présente dans la feuille
+          if (!gardienContact) {
+            gardienContact = {
+              structure: 'Complexe Sportif',
+              prenom: 'Gardien complexe',
+              nom: '',
+              nomComplet: 'Gardien complexe',
+              email: '',
+              tel: '+33 4 42 10 43 01',
+              telClean: '+33442104301',
+              titre: 'Gardien complexe'
+            };
+          }
+
+          // 2. Récupération de tous les contacts de structure "Urgence"
+          var urgencesList = res.contacts.filter(function(c) {
+            if (c === gardienContact) return false;
             return String(c.structure || '').toLowerCase().indexOf('urgence') !== -1;
           });
+
+          // 3. Ajout du Gardien complexe tout au début de la liste
+          urgenceContacts = [gardienContact].concat(urgencesList);
         } else {
           urgenceError = "Format de données des numéros d'urgence non reconnu.";
         }
@@ -1498,7 +1531,14 @@
       var html = '';
       urgenceContacts.forEach(function(c) {
         var nomAffiche = c.nomComplet || c.titre || 'Urgence';
-        var sousTitre = (c.titre && c.titre !== nomAffiche) ? c.titre : '';
+        var sousTitreParts = [];
+        if (c.structure && String(c.structure).toLowerCase().indexOf('urgence') === -1) {
+          sousTitreParts.push(c.structure);
+        }
+        if (c.titre && c.titre !== nomAffiche) {
+          sousTitreParts.push(c.titre);
+        }
+        var sousTitre = sousTitreParts.join(' • ');
         var telClean = c.telClean || (c.tel ? c.tel.replace(/[^+\d]/g, '') : '');
 
         html += '<div class="contact-row">';
