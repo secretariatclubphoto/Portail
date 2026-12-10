@@ -336,18 +336,14 @@
       justify-self: start;
     }
 
-    .title-with-urgence {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 9px;
-      min-width: 0;
+    .header-bar .btn-urgence {
+      justify-self: end;
     }
 
     .btn-urgence {
-      width: 34px;
-      height: 34px;
-      border-radius: 9px;
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
       border: 1px solid var(--urgence-border);
       background-color: var(--urgence-bg);
       color: var(--urgence-accent);
@@ -371,8 +367,8 @@
     }
 
     .btn-urgence svg {
-      width: 18px;
-      height: 18px;
+      width: 20px;
+      height: 20px;
       display: block;
     }
 
@@ -1069,6 +1065,7 @@
       .header-bar {
         display: flex;
         align-items: center;
+        justify-content: space-between;
         gap: 8px;
       }
 
@@ -1078,23 +1075,19 @@
         font-size: 12px;
       }
 
-      .title-with-urgence {
-        flex: 1;
-        gap: 7px;
-      }
-
       .btn-urgence {
-        width: 30px;
-        height: 30px;
+        width: 34px;
+        height: 34px;
         border-radius: 8px;
       }
 
       .btn-urgence svg {
-        width: 16px;
-        height: 16px;
+        width: 18px;
+        height: 18px;
       }
 
       .page-title {
+        flex: 1;
         font-size: 1.25rem;
         text-align: center;
       }
@@ -1161,17 +1154,14 @@
             </svg>
             Retour au portail
           </a>
-          <div class="title-with-urgence">
-            <button type="button" id="btnUrgence" class="btn-urgence" onclick="openUrgenceModal()" title="Numéros d'urgence" aria-label="Numéros d'urgence">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
-                <path d="M12 8v6"/>
-                <path d="M9 11h6"/>
-              </svg>
-            </button>
-            <h1 class="page-title">Annuaire des Membres</h1>
-          </div>
-          <div aria-hidden="true"></div>
+          <h1 class="page-title">Annuaire des Membres</h1>
+          <button type="button" id="btnUrgence" class="btn-urgence" onclick="openUrgenceModal()" title="Numéros d'urgence" aria-label="Numéros d'urgence">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+              <path d="M12 8v6"/>
+              <path d="M9 11h6"/>
+            </svg>
+          </button>
         </div>
 
         <!-- Zone de contrôles -->
@@ -1319,6 +1309,7 @@
     var activeModalMember = null;
     var urgenceContacts = [];
     var urgenceLoaded = false;
+    var urgenceLoading = false;
     var urgenceError = '';
 
     // Icônes silhouettes humaines Homme / Femme
@@ -1337,7 +1328,6 @@
 
     document.addEventListener('DOMContentLoaded', function() {
       loadAnnuaireJsonp();
-      loadUrgencesJsonp();
       document.getElementById('searchInput').addEventListener('input', renderGrid);
       document.addEventListener('keydown', function(e) {
         if (e.key === 'Escape') {
@@ -1347,9 +1337,9 @@
       });
     });
 
-    // Chargement JSONP des numéros d'urgence depuis Numero.gs (getNumerosUtiles)
-    function loadUrgencesJsonp() {
-      var callbackName = 'i2kUrgenceCb_' + Date.now();
+    // Chargement JSONP (contournement CORS identique à verifPortail)
+    function loadAnnuaireJsonp() {
+      var callbackName = 'i2kAnnuaireCb_' + Date.now();
       var script = document.createElement('script');
       var done = false;
 
@@ -1357,12 +1347,8 @@
         if (done) return;
         done = true;
         cleanup();
-        urgenceLoaded = true;
-        urgenceError = "Délai d'attente dépassé lors du chargement des numéros d'urgence.";
-        if (document.getElementById('urgenceModal').classList.contains('open')) {
-          renderUrgenceModalBody();
-        }
-      }, 12000);
+        onDataError(new Error("Délai d'attente dépassé. Vérifiez que doget.gs est bien redéployé en 'Nouvelle version'."));
+      }, 15000);
 
       function cleanup() {
         clearTimeout(timer);
@@ -1374,6 +1360,75 @@
         if (done) return;
         done = true;
         cleanup();
+        if (res && res.erreur) {
+          onDataError(new Error(res.erreur));
+        } else if (res && Array.isArray(res.membres)) {
+          onDataLoaded(res);
+        } else {
+          onDataError(new Error('Format de données annuaire non reconnu.'));
+        }
+      };
+
+      script.onerror = function() {
+        if (done) return;
+        done = true;
+        cleanup();
+        onDataError(new Error("Impossible de charger l'annuaire. Vérifiez le déploiement de doget.gs."));
+      };
+
+      script.src = ANNUAIRE_API_URL + '?page=annuaireJson&callback=' + encodeURIComponent(callbackName);
+      document.body.appendChild(script);
+    }
+
+    function onDataLoaded(res) {
+      allMembers = res.membres || [];
+      document.getElementById('controlsBar').style.display = 'flex';
+      document.getElementById('footerNote').style.display = 'flex';
+      renderGrid();
+      // Chargement en arrière-plan des numéros d'urgence une fois l'annuaire affiché
+      loadUrgencesJsonp();
+    }
+
+    function onDataError(err) {
+      document.getElementById('contentArea').innerHTML =
+        '<div class="state-box">' +
+          '<h2 class="state-title">Erreur de chargement</h2>' +
+          '<p class="state-desc">' + escapeHtml(err.message || String(err)) + '</p>' +
+        '</div>';
+    }
+
+    // Chargement JSONP des numéros d'urgence depuis Numero.gs (getNumerosUtiles)
+    function loadUrgencesJsonp() {
+      if (urgenceLoaded || urgenceLoading) return;
+      urgenceLoading = true;
+
+      var callbackName = 'i2kUrgenceCb_' + Date.now();
+      var script = document.createElement('script');
+      var done = false;
+
+      var timer = setTimeout(function() {
+        if (done) return;
+        done = true;
+        cleanup();
+        urgenceLoading = false;
+        urgenceLoaded = true;
+        urgenceError = "Délai d'attente dépassé lors du chargement des numéros d'urgence.";
+        if (document.getElementById('urgenceModal').classList.contains('open')) {
+          renderUrgenceModalBody();
+        }
+      }, 15000);
+
+      function cleanup() {
+        clearTimeout(timer);
+        if (script.parentNode) script.parentNode.removeChild(script);
+        try { delete window[callbackName]; } catch (e) { window[callbackName] = undefined; }
+      }
+
+      window[callbackName] = function(res) {
+        if (done) return;
+        done = true;
+        cleanup();
+        urgenceLoading = false;
         urgenceLoaded = true;
         if (res && res.erreur) {
           urgenceError = res.erreur;
@@ -1394,6 +1449,7 @@
         if (done) return;
         done = true;
         cleanup();
+        urgenceLoading = false;
         urgenceLoaded = true;
         urgenceError = "Impossible de récupérer les numéros d'urgence (vérifiez la route numerosJson dans doget.gs).";
         if (document.getElementById('urgenceModal').classList.contains('open')) {
@@ -1406,6 +1462,9 @@
     }
 
     function openUrgenceModal() {
+      if (!urgenceLoaded && !urgenceLoading) {
+        loadUrgencesJsonp();
+      }
       renderUrgenceModalBody();
       document.getElementById('urgenceModal').classList.add('open');
     }
@@ -1523,64 +1582,6 @@
       }
     }
 
-    // Chargement JSONP (contournement CORS identique à verifPortail)
-    function loadAnnuaireJsonp() {
-      var callbackName = 'i2kAnnuaireCb_' + Date.now();
-      var script = document.createElement('script');
-      var done = false;
-
-      var timer = setTimeout(function() {
-        if (done) return;
-        done = true;
-        cleanup();
-        onDataError(new Error("Délai d'attente dépassé. Vérifiez que doget.gs est bien redéployé en 'Nouvelle version'."));
-      }, 12000);
-
-      function cleanup() {
-        clearTimeout(timer);
-        if (script.parentNode) script.parentNode.removeChild(script);
-        try { delete window[callbackName]; } catch (e) { window[callbackName] = undefined; }
-      }
-
-      window[callbackName] = function(res) {
-        if (done) return;
-        done = true;
-        cleanup();
-        if (res && res.erreur) {
-          onDataError(new Error(res.erreur));
-        } else if (res && Array.isArray(res.membres)) {
-          onDataLoaded(res);
-        } else {
-          onDataError(new Error('Format de données annuaire non reconnu.'));
-        }
-      };
-
-      script.onerror = function() {
-        if (done) return;
-        done = true;
-        cleanup();
-        onDataError(new Error("Impossible de charger l'annuaire. Vérifiez le déploiement de doget.gs."));
-      };
-
-      script.src = ANNUAIRE_API_URL + '?page=annuaireJson&callback=' + encodeURIComponent(callbackName);
-      document.body.appendChild(script);
-    }
-
-    function onDataLoaded(res) {
-      allMembers = res.membres || [];
-      document.getElementById('controlsBar').style.display = 'flex';
-      document.getElementById('footerNote').style.display = 'flex';
-      renderGrid();
-    }
-
-    function onDataError(err) {
-      document.getElementById('contentArea').innerHTML =
-        '<div class="state-box">' +
-          '<h2 class="state-title">Erreur de chargement</h2>' +
-          '<p class="state-desc">' + escapeHtml(err.message || String(err)) + '</p>' +
-        '</div>';
-    }
-
     function setFilter(filter, btn) {
       currentFilter = filter;
       var buttons = document.querySelectorAll('.filter-btn');
@@ -1677,4 +1678,145 @@
               '<span class="contact-value">' + escapeHtml(m.email) + '</span>' +
             '</div>' +
             '<div class="action-icons">' +
-              '<a href="mailto:' + encodeUR
+              '<a href="mailto:' + encodeURIComponent(m.email) + '" class="action-btn btn-mail" title="Envoyer un e-mail">' +
+                SVG_MAIL +
+              '</a>' +
+              '<button type="button" class="action-btn btn-copy" title="Copier l\'adresse e-mail" onclick="copyContactValue(this, \'email\')">' +
+                SVG_COPY +
+              '</button>' +
+            '</div>' +
+          '</div>';
+      }
+
+      if (m.telephone) {
+        var telClean = m.telephone.replace(/[^+\d]/g, '');
+        rowsHtml +=
+          '<div class="contact-row">' +
+            '<div class="contact-info">' +
+              '<span class="contact-label">Téléphone</span>' +
+              '<span class="contact-value">' + escapeHtml(m.telephone) + '</span>' +
+            '</div>' +
+            '<div class="action-icons">' +
+              '<a href="tel:' + telClean + '" class="action-btn btn-call" title="Appeler">' +
+                SVG_PHONE +
+              '</a>' +
+              '<a href="sms:' + telClean + '" class="action-btn btn-sms" title="Envoyer un SMS">' +
+                SVG_SMS +
+              '</a>' +
+              '<button type="button" class="action-btn btn-copy" title="Copier le numéro de téléphone" onclick="copyContactValue(this, \'telephone\')">' +
+                SVG_COPY +
+              '</button>' +
+            '</div>' +
+          '</div>';
+      }
+
+      if (m.email || m.telephone) {
+        rowsHtml +=
+          '<button type="button" class="vcard-btn" onclick="downloadVCard()">' +
+            SVG_ADD_CONTACT +
+            '<span>Ajouter aux contacts (téléphone / mail)</span>' +
+          '</button>';
+      } else {
+        rowsHtml =
+          '<div class="empty-contact-notice">' +
+            'Aucune adresse e-mail ni numéro de téléphone renseigné pour ce membre.' +
+          '</div>';
+      }
+
+      bodyEl.innerHTML = rowsHtml;
+      document.getElementById('memberModal').classList.add('open');
+    }
+
+    function copyContactValue(btn, field) {
+      if (!activeModalMember || !activeModalMember[field]) return;
+      var valeur = activeModalMember[field];
+
+      function confirmerCopie() {
+        var titreOriginal = btn.getAttribute('title');
+        btn.classList.add('copied');
+        btn.setAttribute('title', 'Copié !');
+        btn.innerHTML = SVG_CHECK;
+        setTimeout(function() {
+          btn.classList.remove('copied');
+          btn.setAttribute('title', titreOriginal);
+          btn.innerHTML = SVG_COPY;
+        }, 1800);
+      }
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(valeur).then(confirmerCopie).catch(function() {
+          fallbackCopyText(valeur, confirmerCopie);
+        });
+      } else {
+        fallbackCopyText(valeur, confirmerCopie);
+      }
+    }
+
+    function fallbackCopyText(text, callback) {
+      var tempInput = document.createElement('textarea');
+      tempInput.value = text;
+      tempInput.style.position = 'fixed';
+      tempInput.style.opacity = '0';
+      document.body.appendChild(tempInput);
+      tempInput.focus();
+      tempInput.select();
+      try {
+        document.execCommand('copy');
+        if (callback) callback();
+      } catch (e) {}
+      document.body.removeChild(tempInput);
+    }
+
+    function downloadVCard() {
+      var m = activeModalMember;
+      if (!m) return;
+
+      var lines = [
+        'BEGIN:VCARD',
+        'VERSION:3.0',
+        'N:' + m.nom + ';' + m.prenom + ';;;',
+        'FN:' + m.prenom + ' ' + m.nom,
+        'ORG:Photo Club Image 2000'
+      ];
+
+      if (m.estBureau && m.titre) {
+        lines.push('TITLE:' + m.titre);
+      }
+      if (m.telephone) {
+        lines.push('TEL;TYPE=CELL,VOICE:' + m.telephone.replace(/[^+\d]/g, ''));
+      }
+      if (m.email) {
+        lines.push('EMAIL;TYPE=INTERNET:' + m.email);
+      }
+
+      lines.push('END:VCARD');
+
+      var vcardBlob = new Blob([lines.join('\r\n')], { type: 'text/vcard;charset=utf-8' });
+      var url = URL.createObjectURL(vcardBlob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = (m.prenom + '_' + m.nom).replace(/\s+/g, '_') + '.vcf';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function closeModal() {
+      document.getElementById('memberModal').classList.remove('open');
+    }
+
+    function closeModalOnBg(event) {
+      if (event.target.id === 'memberModal') {
+        closeModal();
+      }
+    }
+
+    function escapeHtml(text) {
+      var div = document.createElement('div');
+      div.appendChild(document.createTextNode(text || ''));
+      return div.innerHTML;
+    }
+  </script>
+</body>
+</html>
