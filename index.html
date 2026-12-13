@@ -557,20 +557,23 @@
       transform: scale(0.96);
     }
 
-    .tile-icon {
-      width: 85px;
-      height: 85px;
-      border-radius: 18px;
-      background: var(--accent-soft);
-      border: 1px solid var(--border);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 38px;
-      flex-shrink: 0;
-      overflow: hidden;
-      color: var(--accent);
-    }
+   .tile-icon {
+  width: 86%;
+  max-width: 176px;   /* au lieu de 156px */
+  max-height: 176px;  /* au lieu de 156px */
+  aspect-ratio: 1 / 1;
+  margin: auto;
+  border-radius: 20px;
+  background: var(--accent-soft);
+  border: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 74px;    /* au lieu de 64px */
+  flex-shrink: 1;
+  overflow: hidden;
+  color: var(--accent);
+}
 
     .tile-icon .svg-fallback {
       width: 100%;
@@ -578,6 +581,7 @@
       display: none;
       align-items: center;
       justify-content: center;
+      font-size: 74px;    /* au lieu de 64px */
     }
 
     .tile-icon .svg-fallback svg {
@@ -917,11 +921,13 @@
         gap: 7px;
       }
 
-      .tile-icon {
-        width: 82px;
-        height: 82px;
-        font-size: 36px;
-      }
+     .tile-icon {
+    width: 88%;
+    max-width: 144px;  /* au lieu de 124px */
+    max-height: 144px; /* au lieu de 124px */
+    border-radius: 18px;
+    font-size: 60px;   /* au lieu de 52px */
+  }
 
       .tile-title {
         font-size: 16px;
