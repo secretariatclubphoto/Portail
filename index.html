@@ -10,8 +10,8 @@
   <meta name="apple-mobile-web-app-title" content="Portail I2K">
   <title>Portail Photo — Photo Club Image 2000</title>
   <link rel="manifest" href="./manifest.json">
-  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
-  <link rel="apple-touch-icon" href="./icon-192.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-portail-192.png">
+  <link rel="apple-touch-icon" href="./icon-portail-192.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&display=swap" rel="stylesheet">
@@ -557,23 +557,23 @@
       transform: scale(0.96);
     }
 
-   .tile-icon {
-  width: 86%;
-  max-width: 176px;   /* au lieu de 156px */
-  max-height: 176px;  /* au lieu de 156px */
-  aspect-ratio: 1 / 1;
-  margin: auto;
-  border-radius: 20px;
-  background: var(--accent-soft);
-  border: 1px solid var(--border);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 74px;    /* au lieu de 64px */
-  flex-shrink: 1;
-  overflow: hidden;
-  color: var(--accent);
-}
+    .tile-icon {
+      width: 86%;
+      max-width: 176px;
+      max-height: 176px;
+      aspect-ratio: 1 / 1;
+      margin: auto;
+      border-radius: 20px;
+      background: var(--accent-soft);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 74px;
+      flex-shrink: 1;
+      overflow: hidden;
+      color: var(--accent);
+    }
 
     .tile-icon .svg-fallback {
       width: 100%;
@@ -581,7 +581,7 @@
       display: none;
       align-items: center;
       justify-content: center;
-      font-size: 74px;    /* au lieu de 64px */
+      font-size: 74px;
     }
 
     .tile-icon .svg-fallback svg {
@@ -921,13 +921,13 @@
         gap: 7px;
       }
 
-     .tile-icon {
-    width: 88%;
-    max-width: 144px;  /* au lieu de 124px */
-    max-height: 144px; /* au lieu de 124px */
-    border-radius: 18px;
-    font-size: 60px;   /* au lieu de 52px */
-  }
+      .tile-icon {
+        width: 88%;
+        max-width: 144px;
+        max-height: 144px;
+        border-radius: 18px;
+        font-size: 60px;
+      }
 
       .tile-title {
         font-size: 16px;
@@ -1039,7 +1039,7 @@
         <nav class="square-grid" aria-label="Accès rapides">
           <button type="button" id="btnOpenSites" class="square-tile" aria-label="Ouvrir les 3 espaces web du club">
             <div class="tile-icon" aria-hidden="true">
-              <img src="./icon-sites-club.png" alt="Sites Web Club" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+              <img src="./icon-global-192.png" alt="Sites Web Club" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
               <span class="svg-fallback">
                 <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
                   <circle cx="32" cy="32" r="26" fill="#0055a5" fill-opacity="0.18" stroke="#0055a5" stroke-width="2.5"/>
@@ -1094,7 +1094,7 @@
 
           <a class="square-tile" href="https://secretariatclubphoto.github.io/check-list/" target="_blank" rel="noopener noreferrer">
             <div class="tile-icon" aria-hidden="true">
-              <img src="./icon-check.png" alt="Check-list Sac Photo" onerror="this.style.display='none';this.nextElementSibling.style.display='inline';">
+              <img src="./icon-check-192.png" alt="Check-list Sac Photo" onerror="this.style.display='none';this.nextElementSibling.style.display='inline';">
               <span style="display:none;">🎒</span>
             </div>
             <h2 class="tile-title">Check-list</h2>
@@ -1127,7 +1127,7 @@
         <div class="sites-list">
           <a class="site-card" href="https://sites.google.com/view/image-2000/accueil" target="_blank" rel="noopener noreferrer">
             <div class="site-svg-box" aria-hidden="true">
-              <img src="./icon-site-i2k.png" alt="Site du Club Image 2000" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+              <img src="./icon-I2K-192.png" alt="Site du Club Image 2000" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
               <span class="svg-fallback">
                 <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
                   <path d="M32 10L8 24H56L32 10Z" fill="#0055a5" fill-opacity="0.25" stroke="#0055a5" stroke-width="2.4" stroke-linejoin="round"/>
@@ -1153,7 +1153,7 @@
 
           <a class="site-card" href="https://sites.google.com/view/technique-photo/accueil" target="_blank" rel="noopener noreferrer">
             <div class="site-svg-box" aria-hidden="true">
-              <img src="./icon-technique.png" alt="Technique Photo" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+              <img src="./icon-tech-192.png" alt="Technique Photo" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
               <span class="svg-fallback">
                 <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
                   <circle cx="32" cy="32" r="25" fill="#0055a5" fill-opacity="0.14" stroke="#0055a5" stroke-width="2.5"/>
@@ -1184,7 +1184,7 @@
 
           <a class="site-card" href="https://sites.google.com/view/lightroom-classic/accueil" target="_blank" rel="noopener noreferrer">
             <div class="site-svg-box" aria-hidden="true">
-              <img src="./icon-lightroom.png" alt="Lightroom Classic" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+              <img src="./icon-light-192.png" alt="Lightroom Classic" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
               <span class="svg-fallback">
                 <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
                   <rect x="7" y="7" width="50" height="50" rx="11" fill="#0055a5" fill-opacity="0.2" stroke="#0055a5" stroke-width="2.5"/>
@@ -1338,7 +1338,7 @@
 
           return canvas.toDataURL('image/png');
         } catch (e) {
-          return './icon-192.png';
+          return './icon-portail-192.png';
         }
       }
 
@@ -1359,7 +1359,7 @@
 
         const options = {
           body: body,
-          icon: './icon-192.png',
+          icon: './icon-portail-192.png',
           badge: cameraBadge,
           tag: tagId,
           renotify: true,
