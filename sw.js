@@ -1,16 +1,22 @@
 // Service Worker PWA — Photo Club Image 2000
-const CACHE_NAME = 'i2k-portail-cache-v6';
+const CACHE_NAME = 'i2k-portail-cache-v7';
 
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
   './manifest.json',
-  './icon-192.png',
-  './icon-512.png',
-  './icon-lightroom.png',
-  './icon-site-i2k.png',
-  './icon-sites-club.png',
-  './icon-technique.png'
+  './icon-portail-192.png',
+  './icon-portail-512.png',
+  './icon-global-192.png',
+  './icon-global-512.png',
+  './icon-check-192.png',
+  './icon-check-512.png',
+  './icon-I2K-192.png',
+  './icon-I2K-512.png',
+  './icon-tech-192.png',
+  './icon-tech-512.png',
+  './icon-light-192.png',
+  './icon-light-512.png'
 ];
 
 self.addEventListener('install', (event) => {
