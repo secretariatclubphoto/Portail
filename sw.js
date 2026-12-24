@@ -1,5 +1,5 @@
 // Service Worker PWA — Photo Club Image 2000
-const CACHE_NAME = 'i2k-portail-cache-v8';
+const CACHE_NAME = 'i2k-portail-cache-v9';
 
 const ASSETS_TO_CACHE = [
   './',
