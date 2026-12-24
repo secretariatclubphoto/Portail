@@ -1,7 +1,7 @@
 {
   "name": "Portail Photo — Photo Club Image 2000",
   "short_name": "Portail I2K",
-  "description": "Portail mobile d'accès aux applications Météo Photo et Boîte à Outils du Photo Club Image 2000.",
+  "description": "Portail mobile d'accès aux applications Météo Photo, Boîte à Outils et Fiches Techniques du Photo Club Image 2000.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
